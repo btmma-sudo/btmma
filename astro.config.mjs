@@ -33,7 +33,7 @@ function renameSitemap() {
 export default defineConfig({
   site: "https://burningtreemma.com",
   integrations: [sitemap({
-    filter: page => !/(?:^|\/)(?:student-portal|instructor-videos|private-lesson-manager|api|[^/]+-test)(?:\/|$)/.test(new URL(page).pathname),
+    filter: page => !/(?:^|\/)(?:student-portal|instructor-videos|private-lesson-manager|api|waivers|[^/]+-test|[^/]+-confirmation|[^/]+-success|404)(?:\/|$)/i.test(new URL(page).pathname),
   }), renameSitemap(), optimizeSiteImages(), siteGuideIndex()],
   output: "static",
   adapter: cloudflare({
