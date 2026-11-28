@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "astro build && npm run audit:seo",
     "preview": "astro preview",
     "check": "astro check",
     "test:tuition": "node --test tests/student-portal-tuition.test.mjs",
-    "test:portal": "node --test tests/student-portal-auth.test.mjs tests/student-portal-tuition.test.mjs tests/student-portal-onboarding.test.mjs tests/student-portal-owner-setup.test.mjs tests/owner-invite-email-errors.test.mjs tests/student-portal-password-compatibility.test.mjs tests/instructor-upload-readiness.test.mjs tests/stream-upload-error.test.mjs"
+    "test:portal": "node --test tests/student-portal-auth.test.mjs tests/student-portal-tuition.test.mjs tests/student-portal-onboarding.test.mjs tests/student-portal-owner-setup.test.mjs tests/owner-invite-email-errors.test.mjs tests/student-portal-password-compatibility.test.mjs tests/instructor-upload-readiness.test.mjs tests/stream-upload-error.test.mjs",
+    "audit:seo": "node scripts/audit-seo.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.13",
