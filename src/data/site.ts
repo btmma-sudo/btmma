@@ -735,7 +735,7 @@ export const programPages: ProgramPage[] = [
     seo: {
       title: "Women's Self-Defense in Owings Mills, MD | Burning Tree",
     description:
-      "Women’s Self-Defense / Sanuces at Burning Tree MMA in Owings Mills, MD. Sundays 11 AM–1 PM. All questions and enrollment: Coach Dana Marable II, (667) 335-9592. No $29 trial or online enrollment.",
+      "Women’s self-defense and Sanuces in Owings Mills, MD. Bring a friend Sundays, 11 AM–1 PM, and train free. Reserve with Coach Dana at (667) 335-9592.",
       keywords: [
         ...categoryKeywords,
         "women's self-defense Owings Mills",
@@ -794,7 +794,7 @@ export const programPages: ProgramPage[] = [
   {
     slug: "birthday-parties",
     seo: {
-      title: "2-Hour Kids Birthday Parties from $350 | Burning Tree MMA",
+      title: "Kids Martial Arts Birthday Parties in Owings Mills | Burning Tree",
     description:
       "Host a 2-hour martial arts birthday party in Owings Mills, MD: $350 for 2 hours and up to 15 children, plus $10/extra child and $100/extra hour. $150 deposit after approval.",
       keywords: [
@@ -899,7 +899,7 @@ export const programPages: ProgramPage[] = [
     seo: {
       title: "Health and Wellness in Owings Mills | Burning Tree MMA",
     description:
-      "Explore health and wellness support at Burning Tree MMA in Owings Mills, MD. Learn about available wellness services and how to connect with our team.",
+      "Explore massage therapy, acupuncture, Reiki and wellness products at Burning Tree in Owings Mills, MD. Learn about services and contact our wellness team.",
       keywords: [
         "health and wellness Owings Mills",
         "wellness coaching",
