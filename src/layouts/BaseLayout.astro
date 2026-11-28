@@ -24,7 +24,18 @@ const {
 } = Astro.props;
 
 const canonical = new URL(path, site.primaryDomain).toString();
-const hideTrialOffer = path.replace(/\/+$/, "") === "/womens-defense";
+const pagePath = new URL(canonical).pathname.replace(/\/+$/, "") || "/";
+const nonSearchPage = /(?:^|\/)(?:student-portal|instructor-videos|private-lesson-manager|api|waivers|[^/]+-test|[^/]+-confirmation|[^/]+-success|404)(?:\/|$)/i.test(pagePath);
+const programServices: Record<string, { name: string; serviceType: string }> = {
+  "/kenpo-karate": { name: "American Kenpo Karate classes", serviceType: "Kenpo Karate instruction for children, teens and adults" },
+  "/muay-thai": { name: "Muay Thai classes", serviceType: "Muay Thai instruction for children, teens and adults" },
+  "/wing-chun": { name: "Wing Chun classes", serviceType: "Wing Chun martial arts instruction" },
+  "/birthday-parties": { name: "Kids martial arts birthday parties", serviceType: "Children’s martial arts birthday party hosting" },
+  "/health-and-wellness": { name: "Health and wellness services", serviceType: "Massage therapy, acupuncture and Reiki wellness services" }
+};
+const pageService = programServices[pagePath];
+const pageServiceId = canonical + "#program";
+const hideTrialOffer = pagePath === "/womens-defense";
 const bodyClass = site.themes[theme].bodyClass;
 const imageUrl = new URL(image, site.primaryDomain).toString();
 const dayUrlMap = {
@@ -107,10 +118,20 @@ const schema = {
       description,
       inLanguage: "en-US",
       isPartOf: { "@id": websiteId },
-      about: { "@id": hideTrialOffer ? womensServiceId : schoolId },
-      ...(hideTrialOffer ? { mainEntity: { "@id": womensServiceId } } : {}),
+      about: { "@id": hideTrialOffer ? womensServiceId : pageService ? pageServiceId : schoolId },
+      ...(hideTrialOffer || pageService ? { mainEntity: { "@id": hideTrialOffer ? womensServiceId : pageServiceId } } : {}),
       primaryImageOfPage: { "@type": "ImageObject", url: imageUrl }
     },
+    ...(pageService ? [{
+      "@type": "Service",
+      "@id": pageServiceId,
+      ...pageService,
+      description,
+      url: canonical,
+      provider: { "@id": schoolId },
+      areaServed: { "@type": "AdministrativeArea", name: "Baltimore County, Maryland" },
+      image: imageUrl
+    }] : []),
     ...(hideTrialOffer ? [{
       "@type": "Service",
       "@id": womensServiceId,
@@ -193,7 +214,7 @@ const schema = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content={nonSearchPage ? "noindex, follow" : "index, follow, max-image-preview:large"} />
     <meta name="generator" content={Astro.generator} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -215,7 +236,7 @@ const schema = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    {!nonSearchPage && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />}
     <!-- Meta Pixel Code -->
 <script is:inline>
 !function(f,b,e,v,n,t,s)
