@@ -1,5 +1,6 @@
 ---
 import { kidsStartingAge, primaryPrograms, secondaryNav, site } from "../data/site";
+import SocialLinks from "./SocialLinks.astro";
 type Props = { hideTrialOffer?: boolean };
 const { hideTrialOffer = false } = Astro.props;
 const googleReviewUrl = "https://g.page/r/CRv9YHxW_RJ9EAE/review";
@@ -116,11 +117,7 @@ const featuredReviews = [
 
   <div class="shell footer-bottom">
     <p>&copy; 2026 Burning Tree Mixed Martial Arts. All rights reserved.</p>
-    <p>
-      <a href={site.social.instagram}>Instagram</a>
-      <span aria-hidden="true"> / </span>
-      <a href={site.social.facebook}>Facebook</a>
-    </p>
+    <SocialLinks />
   </div>
 </footer>
 
