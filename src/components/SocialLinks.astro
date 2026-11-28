@@ -1,0 +1,28 @@
+---
+import { site } from "../data/site";
+---
+<div class="social-links" role="group" aria-label="Follow Burning Tree Mixed Martial Arts">
+  <span class="social-label">Follow us</span>
+  <a class="social-link social-facebook" href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Burning Tree MMA on Facebook (opens in a new tab)" title="Facebook">
+    <span class="social-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" focusable="false"><path d="M14 22v-9h3l.45-3.5H14V7.25c0-1 .28-1.75 1.75-1.75H17.6V2.37A24 24 0 0 0 14.9 2C12.05 2 10 3.74 10 6.94V9.5H7V13h3v9z"/></svg>
+    </span>
+  </a>
+  <a class="social-link social-instagram" href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Burning Tree MMA on Instagram (opens in a new tab)" title="Instagram">
+    <span class="social-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </span>
+  </a>
+</div>
+<style>
+  .social-links { display:flex; align-items:center; gap:.25rem; flex-shrink:0; }
+  .social-label { font-size:.85rem; font-weight:700; white-space:nowrap; margin-right:.25rem; }
+  .social-link { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; flex:0 0 44px; border-radius:9px; color:#fff; text-decoration:none; }
+  .social-mark { display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:8px; box-shadow:0 1px 3px #0005; }
+  .social-facebook .social-mark { background:#0866ff; }
+  .social-instagram .social-mark { background:radial-gradient(circle at 25% 100%,#feda75 0%,#fa7e1e 25%,#d62976 55%,#962fbf 80%,#4f5bd5 100%); }
+  .social-link svg { display:block; color:#fff; }
+  .social-link:hover .social-mark { transform:scale(1.08); }
+  .social-link:focus-visible { outline:3px solid #ffd54a; outline-offset:2px; }
+  @media (prefers-reduced-motion:reduce) { .social-link:hover .social-mark { transform:none; } }
+</style>
