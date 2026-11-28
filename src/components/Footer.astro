@@ -2,9 +2,52 @@
 import { kidsStartingAge, primaryPrograms, secondaryNav, site } from "../data/site";
 type Props = { hideTrialOffer?: boolean };
 const { hideTrialOffer = false } = Astro.props;
+const googleReviewUrl = "https://g.page/r/CRv9YHxW_RJ9EAE/review";
+const googleListingUrl = "https://www.google.com/search?q=Burning+Tree+Mixed+Martial+Arts%2C+South+Dolfield+Road%2C+Owings+Mills%2C+MD";
+const featuredReviews = [
+  {
+    "quote": "My grandson has learned discipline, confidence and martial arts techniques. I am so glad my husband made the decision to enroll him, it was the best choice.",
+    "name": "Kelly W."
+  },
+  {
+    "quote": "Best place ever for mixed martial arts. My child is super happy there, come and try today!",
+    "name": "Shoshana S."
+  },
+  {
+    "quote": "This is the best place for kids to learn and practice Karate. And this place is just not about Karate but also the trainer helps kids to gain focus and teaches valuables lesson for life.",
+    "name": "Kamal N."
+  },
+  {
+    "quote": "Great place to be for the best experience in martial arts.",
+    "name": "Zainab A."
+  }
+];
+
 ---
 
 <footer class="site-footer">
+  <section class="shell footer-reviews" aria-labelledby="footer-reviews-title">
+    <div class="footer-reviews-heading">
+      <div>
+        <p class="footer-review-eyebrow">One Tree. One Family.</p>
+        <h2 id="footer-reviews-title">What Our Community Is Saying</h2>
+        <p>Real experiences from the Burning Tree family.</p>
+      </div>
+      <div class="footer-review-actions">
+        <a class="footer-review-button" href={googleReviewUrl} target="_blank" rel="noopener noreferrer">Leave us a review</a>
+        <a class="footer-review-link" href={googleListingUrl} target="_blank" rel="noopener noreferrer">Read our Google reviews</a>
+      </div>
+    </div>
+    <ul class="footer-review-strip" aria-label="Featured customer reviews" tabindex="0">
+      {featuredReviews.map(review => (
+        <li class="footer-review-card">
+          <blockquote><p>“{review.quote}”</p></blockquote>
+          <p class="footer-review-author">— {review.name}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="footer-review-more"><a href="/success-stories/">More parent reviews and success stories</a></p>
+  </section>
   <div class="shell footer-grid">
 
     <div>
@@ -82,6 +125,24 @@ const { hideTrialOffer = false } = Astro.props;
 </footer>
 
 <style>
+  .footer-reviews { padding-top: 1.6rem; padding-bottom: 1.6rem; border-bottom: 1px solid var(--line); }
+  .footer-reviews-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .footer-reviews-heading h2 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.2; margin: .25rem 0; }
+  .footer-reviews-heading p { margin: .35rem 0; }
+  .footer-review-eyebrow { color: #ffc45b; font-size: .78rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+  .footer-review-actions { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }
+  .footer-review-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1.15rem; border-radius: 6px; background: #ffc45b; color: #18110a !important; font-weight: 700; text-decoration: none; }
+  .footer-review-button:hover { background: #ffe0a3; }
+  .footer-review-link, .footer-review-more a { text-decoration: underline; text-underline-offset: 3px; }
+  .footer-review-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, calc((100% - 3rem) / 4)); gap: 1rem; overflow-x: auto; scroll-snap-type: x proximity; padding: .25rem 0 .75rem; margin: 0; list-style: none; }
+  .footer-review-card { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: .85rem; padding: 1rem; background: #191919; color: #fff; border: 1px solid #535353; border-top: 3px solid #ffc45b; border-radius: 8px; scroll-snap-align: start; overflow-wrap: anywhere; }
+  .footer-review-card blockquote, .footer-review-card p { margin: 0; }
+  .footer-review-card blockquote { font-size: .93rem; line-height: 1.6; }
+  .footer-review-author { color: #ffc45b; font-weight: 700; font-size: .9rem; }
+  .footer-review-more { font-size: .9rem; margin: .4rem 0 0; }
+  .footer-reviews a:focus-visible, .footer-review-strip:focus-visible { outline: 3px solid #ffc45b; outline-offset: 3px; }
+  @media (max-width: 900px) { .footer-review-strip { grid-auto-columns: minmax(0, calc((100% - 1rem) / 2)); } }
+  @media (max-width: 560px) { .footer-review-strip { grid-auto-columns: 86%; } .footer-review-actions { width: 100%; } .footer-review-button { width: 100%; } }
   .footer-local { border-top: 1px solid var(--line); padding-top: 1.4rem; padding-bottom: 1.3rem; }
   .footer-local > p { max-width: 850px; margin: .5rem 0; }
   .footer-local-links { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; margin: .9rem 0; }
