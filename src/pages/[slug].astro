@@ -81,6 +81,34 @@ const curriculumBlocks = !hasVariants ? program.curriculum.copy.split("\n\n") : 
         <PageHero hero={program.hero} showMobileCta={showLeadForm} ctaLabel={program.mobileCta} centerMobile={isWellness} centerContent={centerContent} />
       )}
 
+      {isWomensDefense && (
+        <section id="bring-a-friend-sundays" class="shell section-divider bring-friend-section" aria-labelledby="bring-friend-heading">
+          <div class="bring-friend-panel">
+            <div class="bring-friend-copy">
+              <p class="bring-friend-kicker">Stronger Together • One Tree. One Family.</p>
+              <h2 id="bring-friend-heading">Bring a Friend Sundays</h2>
+              <p class="bring-friend-free">TRAIN FOR FREE!</p>
+              <p>Burning Tree Mixed Martial Arts invites men and women to experience the power of self-defense training. Bring your best friend, spouse, sibling or coworker and grow stronger together!</p>
+              <ul>
+                <li>Learn practical self-defense.</li>
+                <li>Build confidence and empower yourself.</li>
+                <li>Develop situational awareness.</li>
+              </ul>
+              <p class="bring-friend-promise">No experience necessary. No obligation. 100% FREE!</p>
+            </div>
+            <aside class="bring-friend-details" aria-label="Free Sunday class details">
+              <p class="bring-friend-kicker">Grab a friend and reserve your free class</p>
+              <h3>Sundays</h3>
+              <p class="bring-friend-time">11:00 AM–1:00 PM</p>
+              <p>Burning Tree Mixed Martial Arts<br />10210 S. Dolfield Rd., Suite C<br />Owings Mills, MD 21117</p>
+              <a class="button bring-friend-cta" href="tel:+16673359592">Call Coach Dana to Reserve</a>
+              <p><a href="tel:+16673359592">(667) 335-9592</a></p>
+              <p class="bring-friend-policy">Please speak with Coach Dana before attending. This free Bring a Friend offer is separate from the $29 new student special; online enrollment is not available for this program.</p>
+            </aside>
+          </div>
+        </section>
+      )}
+
       {isBirthday && <BirthdayPartyBooking />}
       {isBirthday && (
         <div id="birthday-fallback" class="hero-form-float" hidden>
@@ -287,6 +315,22 @@ const curriculumBlocks = !hasVariants ? program.curriculum.copy.split("\n\n") : 
 </BaseLayout>
 
 <style>
+  .bring-friend-section { padding-block: clamp(1.2rem, 3vw, 2rem); }
+  .bring-friend-panel { display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, .75fr); gap:clamp(1rem, 3vw, 2rem); padding:clamp(1.15rem, 3vw, 2rem); border:2px solid #ce2029; border-top:6px solid #ce2029; border-radius:8px; background:linear-gradient(140deg,#1c1c1c,#341015); color:#fff; }
+  .bring-friend-panel h2, .bring-friend-panel h3 { color:#fff; -webkit-text-stroke:0; line-height:1.15; margin:.35rem 0; }
+  .bring-friend-panel h2 { font-size:clamp(1.65rem, 4vw, 2.7rem); }
+  .bring-friend-kicker { color:#ffc45b; font-size:.8rem; font-weight:800; text-transform:uppercase; letter-spacing:.045em; margin:0 0 .55rem; }
+  .bring-friend-free { display:inline-block; padding:.4rem .8rem; margin:.65rem 0 .9rem; background:#ad101b; color:#fff; font-size:clamp(1.35rem, 3.5vw, 2.25rem); font-weight:900; line-height:1.2; }
+  .bring-friend-copy ul { padding-left:1.25rem; line-height:1.65; margin:.8rem 0; }
+  .bring-friend-promise { font-weight:800; color:#ffc45b; margin:.85rem 0 0; }
+  .bring-friend-details { min-width:0; border:1px solid #946168; background:#171717; padding:1.25rem; border-radius:6px; align-self:center; }
+  .bring-friend-details h3 { font-size:1.6rem; }
+  .bring-friend-time { font-size:1.15rem; font-weight:800; color:#fff; }
+  .bring-friend-details p { margin:.55rem 0; }
+  .bring-friend-details a:not(.button) { color:#ffc45b; }
+  .bring-friend-cta { width:100%; margin:.7rem 0 .2rem; text-align:center; }
+  .bring-friend-policy { font-size:.88rem; line-height:1.55; color:#e5e5e5; }
+  @media (max-width:760px) { .bring-friend-panel { grid-template-columns:1fr; } }
   .program-variant-hero {
     padding: clamp(1.25rem, 2.5vw, 2rem) 0;
     background: linear-gradient(135deg, #1b1b1b, #280e13);
