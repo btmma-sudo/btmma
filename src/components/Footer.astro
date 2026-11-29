@@ -27,28 +27,30 @@ const featuredReviews = [
 ---
 
 <footer class="site-footer">
-  <section class="shell footer-reviews" aria-labelledby="footer-reviews-title">
-    <div class="footer-reviews-heading">
-      <div>
-        <p class="footer-review-eyebrow">One Tree. One Family.</p>
-        <h2 id="footer-reviews-title">What Our Community Is Saying</h2>
-        <p>Real experiences from the Burning Tree family.</p>
+  {!hideTrialOffer && (
+    <section class="shell footer-reviews" aria-labelledby="footer-reviews-title">
+      <div class="footer-reviews-heading">
+        <div>
+          <p class="footer-review-eyebrow">One Tree. One Family.</p>
+          <h2 id="footer-reviews-title">What Our Community Is Saying</h2>
+          <p>Real experiences from the Burning Tree family.</p>
+        </div>
+        <div class="footer-review-actions">
+          <a class="footer-review-button" href={googleReviewUrl} target="_blank" rel="noopener noreferrer">Leave us a review</a>
+          <a class="footer-review-link" href={googleListingUrl} target="_blank" rel="noopener noreferrer">Read our Google reviews</a>
+        </div>
       </div>
-      <div class="footer-review-actions">
-        <a class="footer-review-button" href={googleReviewUrl} target="_blank" rel="noopener noreferrer">Leave us a review</a>
-        <a class="footer-review-link" href={googleListingUrl} target="_blank" rel="noopener noreferrer">Read our Google reviews</a>
-      </div>
-    </div>
-    <ul class="footer-review-strip" aria-label="Featured customer reviews" tabindex="0">
-      {featuredReviews.map(review => (
-        <li class="footer-review-card">
-          <blockquote><p>“{review.quote}”</p></blockquote>
-          <p class="footer-review-author">— {review.name}</p>
-        </li>
-      ))}
-    </ul>
-    <p class="footer-review-more"><a href="/success-stories/">More parent reviews and success stories</a></p>
-  </section>
+      <ul class="footer-review-strip" aria-label="Featured customer reviews" tabindex="0">
+        {featuredReviews.map(review => (
+          <li class="footer-review-card">
+            <blockquote><p>“{review.quote}”</p></blockquote>
+            <p class="footer-review-author">— {review.name}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="footer-review-more"><a href="/success-stories/">More parent reviews and success stories</a></p>
+    </section>
+  )}
   <div class="shell footer-grid">
 
     <div>
