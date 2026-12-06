@@ -84,6 +84,8 @@ function mockWorld() {
   const sessions = new Map();
   const requests = [];
   const oldFetch = globalThis.fetch;
+  const oldNow = Date.now;
+  Date.now = () => FLAME_DEADLINE - 86400000;
   globalThis.fetch = async (url, options = {}) => {
     const target = String(url);
     if (target.includes("challenges.cloudflare.com/turnstile/v0/siteverify"))
@@ -117,7 +119,7 @@ function mockWorld() {
     }
     throw Error("Unmocked network call forbidden: " + target);
   };
-  return {db,env,sessions,requests,restore(){globalThis.fetch=oldFetch;}};
+  return {db,env,sessions,requests,restore(){globalThis.fetch=oldFetch;Date.now=oldNow;}};
 }
 async function register(env, values=VALID) {
   const request = new Request(ORIGIN + "/api/build-a-flame",{
