@@ -1,5 +1,5 @@
 import { questionnaireAccessToken } from "../../lib/trial-confirmation.js";
-import { upcomingTrialClasses, trialClassGroup } from "../../data/trial-classes";
+import { upcomingTrialClasses, trialClassEligible } from "../../data/trial-classes";
 // Cloudflare Pages Function: server-side eligibility precheck.
 // Requires AIRTABLE_API_TOKEN, AIRTABLE_BASE_ID and TURNSTILE_SECRET_KEY.
 // This is a precheck only; it deliberately does not create a payment session.
@@ -66,12 +66,12 @@ export async function POST({ request, locals }) {
     ? upcomingTrialClasses(today).find(slot => slot.id === preferredClass)
     : null;
   if (preferredClass !== undefined && (!classOption || !calendarDateValid ||
-      classOption.group !== trialClassGroup(studentDob, classOption.id.slice(0, 10)))) {
+      !trialClassEligible(studentDob, classOption))) {
     return json({ success: false, error: "Please choose an upcoming class for the student's age group." }, 400);
   }
   const programInterest = classOption?.program ?? data?.programInterest;
   if (!["minor", "adult"].includes(studentType) || typeof studentName !== "string" || studentName.trim().length < 2 ||
-      studentName.length > 120 || !calendarDateValid || !Number.isInteger(age) || age < 3 || age > 110 ||
+      studentName.length > 120 || !calendarDateValid || !Number.isInteger(age) || age < 4 || age > 110 ||
       (studentType === "minor" && (!guardianName || typeof guardianName !== "string" || guardianName.trim().length < 2)) ||
       (studentType === "adult" && age < 18) || (studentType === "minor" && age >= 18) ||
       typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||

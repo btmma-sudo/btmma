@@ -1,4 +1,4 @@
-import { formatClock, weeklySchedule } from "./schedule";
+import { formatClassTime, weeklySchedule } from "./schedule";
 
 const studioTime = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "America/New_York",
@@ -19,14 +19,15 @@ export function upcomingTrialClasses(now = new Date()) {
     const schedule = weeklySchedule[(day.getUTCDay() + 6) % 7];
     return schedule.slots.flatMap(slot => {
       const group = slot.cls.startsWith("Jr. ") ? "kids" : "teens-adults";
+      const saturday = schedule.day === "Saturday";
       const program = programs.find(name => slot.cls.endsWith(name === "Kenpo Karate" ? "Kenpo" : name));
-      if (!program || (offset === 0 && slot.start <= time)) return [];
-      return [{
+      if ((!program && !saturday) || (offset === 0 && slot.start <= time)) return [];
+      return (saturday ? programs : [program!]).map(program => ({
         id: isoDate + "T" + slot.start + "|" + group + "|" + program,
         group,
         program,
-        label: dateLabel.format(day) + " at " + formatClock(slot.start) + " ET · " + program
-      }];
+        label: dateLabel.format(day) + " · " + formatClassTime(slot.start, slot.end) + " ET · " + (saturday ? (group === "kids" ? "Jr. Sparring" : "Open Mat") + " (interest: " + program + ")" : program)
+      }));
     });
   }).flat();
 }
@@ -34,5 +35,14 @@ export function upcomingTrialClasses(now = new Date()) {
 export function trialClassGroup(dob: string, classDate: string) {
   const age = Number(classDate.slice(0, 4)) - Number(dob.slice(0, 4)) -
     Number(classDate.slice(5) < dob.slice(5));
-  return age < 13 ? "kids" : "teens-adults";
+  return age < 12 ? "kids" : "teens-adults";
+}
+
+export function trialClassEligible(dob: string, slot: { id: string; group: string }) {
+  const classDate = slot.id.slice(0, 10);
+  const age = Number(classDate.slice(0, 4)) - Number(dob.slice(0, 4)) - Number(classDate.slice(5) < dob.slice(5));
+  if (!Number.isInteger(age) || age < 4 || age > 110 || slot.group !== trialClassGroup(dob, classDate)) return false;
+  const time = slot.id.slice(11, 16);
+  if (slot.group === "teens-adults") return time === "19:00" || time === "10:30";
+  return time === "09:30" || (time === "17:00" && age <= 6) || (time === "18:00" && age >= 6);
 }

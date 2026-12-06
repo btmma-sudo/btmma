@@ -35,7 +35,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <div><h3>Kids</h3><ul id="upcoming-kids"></ul></div>
         <div><h3>Teens &amp; Adults</h3><ul id="upcoming-teens-adults"></ul></div>
       </div>
-      <p>See more times when you choose your preferred class below.</p>
+      <p>Monday–Thursday: ages 4–6, 5–5:45 PM; ages 6–11, 6–6:45 PM; ages 12+, 7–8 PM. Saturdays: ages 4–11, 9:30–10:15 AM; ages 12+, 10:30–11:30 AM. Enter the student’s birth date below to view eligible dates. Six-year-olds may choose either weekday class.</p>
     </section>
     <nav class="trial-steps" aria-label="Two steps to get started"><ol>
       <li id="trial-step-1" class="current" aria-current="step"><strong>1</strong><span>Student Questionnaire</span></li>
@@ -129,7 +129,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <select id="preferredClass" name="preferredClass" aria-describedby="preferred-class-help" required>
           <option value="">Choose an upcoming class</option>
         </select>
-        <p class="fine-print" id="preferred-class-help">Times are Eastern. Coach David confirms your class after payment is verified.</p>
+        <p class="fine-print" id="preferred-class-help">Enter the student’s date of birth to see eligible times. Times are Eastern. Coach David confirms your class after payment is verified.</p>
 
         </div>
         <p class="fine-print">By submitting, you agree to our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>.</p>
@@ -1014,7 +1014,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 })();
 </script>
 <script>
-  import { upcomingTrialClasses, trialClassGroup } from "../data/trial-classes";
+  import { upcomingTrialClasses, trialClassEligible } from "../data/trial-classes";
 
   const preference = document.querySelector<HTMLSelectElement>("#preferredClass");
   const dob = document.querySelector<HTMLInputElement>("#studentDob");
@@ -1025,7 +1025,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       const slots = upcomingTrialClasses();
       for (const [group, label] of [["kids", "Kids"], ["teens-adults", "Teens & Adults"]]) {
         const choices = slots.filter(slot => slot.group === group &&
-          (!dob.value || trialClassGroup(dob.value, slot.id.slice(0, 10)) === group));
+          (dob.value && trialClassEligible(dob.value, slot)));
         if (!choices.length) continue;
         const options = document.createElement("optgroup");
         options.label = label;
@@ -1039,7 +1039,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     const upcoming = upcomingTrialClasses();
     for (const group of ["kids", "teens-adults"]) {
       const list = document.getElementById("upcoming-" + group);
-      for (const slot of upcoming.filter(option => option.group === group).slice(0, 3)) {
+      for (const slot of upcoming.filter(option => option.group === group && !option.label.includes("(interest:")).slice(0, 3)) {
         const item = document.createElement("li");
         item.textContent = slot.label;
         list?.append(item);
