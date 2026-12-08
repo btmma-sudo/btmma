@@ -5,7 +5,7 @@ const workshops = Object.entries(flameTimes());
 ---
 <BaseLayout
   title="Build a Flame | Confidence & Emotional Strength Workshop | Burning Tree MMA"
-  description="Build confidence, emotional strength, resilience, and practical responses to bullying. Join the Build a Flame children's workshop December 5 or 6, 2026, in Owings Mills, Maryland. $50 per child."
+  description="Build confidence, emotional strength, resilience, and practical responses to bullying. Join the Build a Flame children's workshop December 12 or 13, 2026, in Owings Mills, Maryland. $75 per child."
   path="/build-a-flame/"
   image="/images/logo.png"
   keywords={["children confidence workshop Owings Mills", "anti bullying workshop Maryland", "emotional resilience for kids Baltimore County", "kids self respect and confidence", "Burning Tree MMA Build a Flame"]}
@@ -19,12 +19,12 @@ const workshops = Object.entries(flameTimes());
         <p class="flame-brand">BUILD A <strong>FLAME</strong></p>
         <h2>Confidence &amp; Emotional Strength Workshop</h2>
         <p class="flame-intro">Confidence, self-respect and emotional resilience aren't learned overnight. They're built through the choices we make, the challenges we face, and the support we receive. This hands-on workshop helps children begin building that foundation.</p>
-        <a class="flame-button" href="#registration">REGISTER YOUR CHILD — $50</a>
+        <a class="flame-button" href="#registration">REGISTER YOUR CHILD — $75</a>
       </div>
       <aside class="flame-hero-aside">
         <img src="/images/logo.png" alt="Burning Tree Mixed Martial Arts logo" width="320" height="320" loading="eager" decoding="async" />
         {workshops.map(([, workshop]) => <div class="flame-date"><strong>{workshop.label}</strong></div>)}
-        <div class="flame-price"><strong>$50</strong><span>PER CHILD</span></div>
+        <div class="flame-price"><strong>$75</strong><span>PER CHILD</span></div>
         <p>One parent or guardian included.</p>
       </aside>
     </div>
@@ -47,9 +47,9 @@ const workshops = Object.entries(flameTimes());
     <div class="flame-register-intro">
       <p class="flame-kicker">SAVE YOUR CHILD'S SEAT</p>
       <h2 id="flame-registration-title">Register &amp; Pay</h2>
-      <p>Choose either session on December 5 or 6, 2026. This 60-minute workshop welcomes children of all experience levels. There is no fixed attendance limit. One parent or guardian may accompany each child at no extra charge.</p>
-      <p class="flame-friend-invite"><strong>INVITE AT LEAST ONE FRIEND!</strong> Encourage your child to bring a friend to learn and grow together. Each participating child is $50, and you can register multiple children in one checkout.</p>
-      <div class="flame-deadline">REGISTRATION &amp; PAYMENT DEADLINE: NOVEMBER 29, 2026</div>
+      <p>Choose either session on December 12 or 13, 2026. This 60-minute workshop welcomes children of all experience levels. Ages 4 and up. Only 20 child spots per day. One parent or guardian may accompany each child at no extra charge.</p>
+      <p class="flame-friend-invite"><strong>INVITE AT LEAST ONE FRIEND!</strong> Encourage your child to bring a friend to learn and grow together. Each participating child is $75, and you can register multiple children in one checkout.</p>
+      <div class="flame-deadline">ONLY 20 SPOTS PER DAY • AGES 4 AND UP</div>
       <p class="flame-registration-note">Your child's registration is confirmed only after secure payment succeeds. Please review the workshop date and time before paying.</p>
     </div>
     <div class="flame-register-card">
@@ -72,9 +72,9 @@ const workshops = Object.entries(flameTimes());
         <div id="flame-children" class="flame-child-fields"></div>
         <label class="flame-consent"><input id="flame-consent" type="checkbox" required /><span>I am a parent or legal guardian of the children listed and agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. I understand that participation may involve supervised physical activities and that a separate participation waiver may be required before the workshop.</span></label>
         <div class="flame-turnstile"><p>Security check</p><div class="cf-turnstile" data-sitekey="0x4AAAAAAD6Ievu-t0Ll1euh" data-size="compact"></div></div>
-        <div class="flame-total"><span>Total registration</span><strong id="flame-total">$50.00</strong></div>
+        <div class="flame-total"><span>Total registration</span><strong id="flame-total">$75.00</strong></div>
         <p id="flame-form-error" class="flame-error" role="alert" aria-live="assertive"></p>
-        <button class="flame-button flame-pay" type="submit" id="flame-submit">CONTINUE TO SECURE $50 PAYMENT</button>
+        <button class="flame-button flame-pay" type="submit" id="flame-submit">CONTINUE TO SECURE $75 PAYMENT</button>
         <p class="flame-small">You will be redirected to Stripe for secure card or supported wallet payment. This website does not collect or store credit card numbers. No payment is taken until you finish Stripe checkout.</p>
       </form>
       <div id="flame-unavailable" class="flame-unavailable" hidden>
@@ -109,7 +109,7 @@ const workshops = Object.entries(flameTimes());
   const children = $("flame-children");
   const error = $("flame-form-error");
   const submit = $("flame-submit");
-  const money = n => "$" + (n * 50).toFixed(2);
+  const money = n => "$" + (n * 75).toFixed(2);
   let availability = null;
   function childFields() {
     const old = Array.from(children.querySelectorAll(".flame-child")).map(div => ({
@@ -132,7 +132,7 @@ const workshops = Object.entries(flameTimes());
       const ageLabel = document.createElement("label");
       ageLabel.textContent = "Child's age";
       const age = document.createElement("input");
-      age.className = "flame-child-age"; age.type = "number"; age.min = "1"; age.max = "17";
+      age.className = "flame-child-age"; age.type = "number"; age.min = "4"; age.max = "17";
       age.step = "1"; age.required = true; age.value = old[i]?.age || "";
       ageLabel.appendChild(age);
       box.append(title, nameLabel, ageLabel);
@@ -157,7 +157,7 @@ const workshops = Object.entries(flameTimes());
       placeholder.disabled = true;
       sessions.replaceChildren(placeholder);
       for (const s of data.sessions) {
-        const opt = new Option(s.label, s.id);
+        const opt = new Option(s.label + " (" + s.remaining + " spots left)", s.id);
         sessions.add(opt);
       }
       sessions.value = data.sessions.some(s => s.id === selected) ? selected : "";
