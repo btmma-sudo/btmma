@@ -104,26 +104,30 @@ export async function reconcileFlamePayment(env, sessionId) {
     throw Error("Payment verification is not configured");
   const session = await loadStripe(env, sessionId);
   const m = session.metadata || {};
-  if (m.btmma_source !== FLAME_SOURCE || !/^[a-f0-9-]{36}$/i.test(m.registration_id || ""))
+  const legacy = m.btmma_source === "btmma_build_a_flame_2026_v1";
+  const table = legacy ? "flame_workshop_registrations" : registrationTable;
+  const price = legacy ? 5000 : FLAME_PRICE_CENTS;
+  const eventSessions = legacy ? {one:{date:"2026-12-05",label:"Saturday, December 5 • 11:45 AM–12:45 PM ET"},two:{date:"2026-12-06",label:"Sunday, December 6 • 1:30–2:30 PM ET"}} : sessions;
+  if ((!legacy && m.btmma_source !== FLAME_SOURCE) || !/^[a-f0-9-]{36}$/i.test(m.registration_id || ""))
     throw Error("Unrecognized workshop checkout");
   const row = await env.LIVE_TRIAL_DB.prepare(
-    "SELECT * FROM flame_workshop_registrations_dec12 WHERE id=? AND stripe_session_id=?"
+    "SELECT * FROM " + table + " WHERE id=? AND stripe_session_id=?"
   ).bind(m.registration_id, sessionId).first();
   if (!row) throw Error("Workshop reservation not found");
   if (session.livemode !== true || session.mode !== "payment" ||
       session.currency !== "usd" || session.client_reference_id !== row.id ||
-      session.amount_total !== row.qty * FLAME_PRICE_CENTS ||
+      session.amount_total !== row.qty * price ||
       Number(m.child_count) !== row.qty || m.session_id !== row.session_id ||
-      m.event_date !== sessions[row.session_id]?.date || row.amount_cents !== row.qty * FLAME_PRICE_CENTS)
+      m.event_date !== eventSessions[row.session_id]?.date || row.amount_cents !== row.qty * price)
     throw Error("Workshop checkout does not match the saved registration");
   if (session.payment_status !== "paid")
     return { confirmed: false, pending: true, session: row.session_id };
   await env.LIVE_TRIAL_DB.prepare(
-    "UPDATE flame_workshop_registrations_dec12 SET status='paid', stripe_payment_intent_id=?,paid_at=COALESCE(paid_at,CURRENT_TIMESTAMP),updated_at=CURRENT_TIMESTAMP WHERE id=? AND stripe_session_id=? AND status IN ('held','checkout_open','paid')"
+    "UPDATE " + table + " SET status='paid', stripe_payment_intent_id=?,paid_at=COALESCE(paid_at,CURRENT_TIMESTAMP),updated_at=CURRENT_TIMESTAMP WHERE id=? AND stripe_session_id=? AND status IN ('held','checkout_open','paid')"
   ).bind(typeof session.payment_intent === "string" ? session.payment_intent : null, row.id, sessionId).run();
   const updated = await env.LIVE_TRIAL_DB.prepare(
-    "SELECT status FROM flame_workshop_registrations_dec12 WHERE id=?"
+    "SELECT status FROM " + table + " WHERE id=?"
   ).bind(row.id).first();
   if (updated?.status !== "paid") throw Error("Paid checkout requires manual registration reconciliation");
-  return { confirmed: true, quantity: row.qty, session: row.session_id, sessionLabel: sessions[row.session_id].label, amountCents: row.amount_cents };
+  return { confirmed: true, quantity: row.qty, session: row.session_id, sessionLabel: eventSessions[row.session_id].label, amountCents: row.amount_cents };
 }
