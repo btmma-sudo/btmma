@@ -8,7 +8,7 @@ const workshops = Object.values(flameTimes());
 const eventStructuredData = workshops.map(workshop => ({
   "@context": "https://schema.org",
   "@type": "Event",
-  name: "Build a Flame — Confidence & Emotional Strength Workshop",
+  name: "The Inner Flame Method™ — Confidence & Emotional Strength Workshop",
   description: "A hands-on confidence and emotional strength workshop for children featuring practical responses to bullying, emotion management, peer pressure and resilience.",
   startDate: workshop.date + "T" + workshop.time + ":00-05:00",
   endDate: workshop.date + "T" + workshop.endTime + ":00-05:00",
@@ -37,7 +37,7 @@ const eventStructuredData = workshops.map(workshop => ({
 ---
 <BaseLayout
   title="Martial Arts Seminars & Events in Owings Mills | Burning Tree MMA"
-  description="Register for Build a Flame on December 12 or 13, 2026: a hands-on confidence and emotional strength workshop for children in Owings Mills, Maryland."
+  description="Register for The Inner Flame Method™ on December 12 or 13, 2026: a hands-on confidence and emotional strength workshop for children in Owings Mills, Maryland."
   path="/seminars/"
   keywords={["martial arts events Owings Mills", "children confidence workshop Maryland", "bullying awareness workshop Baltimore County", "Burning Tree MMA events"]}
   image="/images/logo.png"
@@ -48,8 +48,8 @@ const eventStructuredData = workshops.map(workshop => ({
       <div class="shell">
         <p class="seminar-eyebrow">BURNING TREE MIXED MARTIAL ARTS · OWINGS MILLS, MD</p>
         <h1 id="seminar-heading">Upcoming Seminars <span>&amp; Events</span></h1>
-        <p>Choose Saturday, December 12, or Sunday, December 13, for Build a Flame, a hands-on confidence and emotional strength workshop for children. Registration is $75 per child, with only 20 child spots per day, ages 4 and up.</p>
-        <a class="seminar-cta" href="/build-a-flame/">EXPLORE BUILD A FLAME</a>
+        <p>Choose Saturday, December 12, or Sunday, December 13, for The Inner Flame Method™, a hands-on confidence and emotional strength workshop for children. Registration is $75 per child, with only 20 child spots per day, ages 4 and up.</p>
+        <a class="seminar-cta" href="/build-a-flame/">EXPLORE THE INNER FLAME METHOD™</a>
         <a class="seminar-cta seminar-donate-link" href="#donate">SUPPORT BURNING TREE</a>
         <p class="seminar-motto">One Tree. One Family.</p>
       </div>
@@ -57,12 +57,12 @@ const eventStructuredData = workshops.map(workshop => ({
 
     <section class="shell seminar-events" id="events" aria-label="Upcoming martial arts seminars and events">
       <article class="seminar-card" id="build-a-flame">
-        <a class="flame-flyer-link" href="/build-a-flame/" aria-label="Open Build a Flame registration and payment">
-          <div class="seminar-card-content"><h2>BUILD A FLAME</h2><p>December 12 &amp; 13 • $75 per child • One parent free</p><p>Ages 4 and up • Only 20 spots per day</p></div>
+        <a class="flame-flyer-link" href="/build-a-flame/" aria-label="Open The Inner Flame Method™ registration and payment">
+          <div class="seminar-card-content"><h2>THE INNER FLAME METHOD™</h2><p>December 12 &amp; 13 • $75 per child • One parent free</p><p>Ages 4 and up • Only 20 spots per day</p></div>
         </a>
         <div class="seminar-card-content">
           {workshops.map(workshop => <p class="seminar-eyebrow">{workshop.label}</p>)}
-          <h2>Build <span>a Flame</span></h2>
+          <h2>The Inner <span>Flame Method™</span></h2>
           <p class="seminar-tagline">Strong children aren't born. They're built.</p>
           <p>Join our hands-on Confidence &amp; Emotional Strength Workshop for children. Learn to manage emotions, respond safely to bullying, handle peer pressure and build resilience and self-respect.</p>
           <p>One interactive 60-minute workshop with only 20 child spots per day, ages 4 and up. One parent or guardian included with each child's registration.</p>
@@ -71,7 +71,7 @@ const eventStructuredData = workshops.map(workshop => ({
             <div><strong>$75</strong><span>Per Child</span></div>
             <div><strong>20</strong><span>Spots Per Day</span></div>
           </div>
-          <a class="seminar-cta" href="/build-a-flame/">REGISTER FOR BUILD A FLAME</a>
+          <a class="seminar-cta" href="/build-a-flame/">REGISTER FOR THE INNER FLAME METHOD™</a>
         </div>
       </article>
     </section>
