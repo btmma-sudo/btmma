@@ -103,7 +103,7 @@ export async function POST({ request, locals }) {
     "allowed_payment_method_types[0]": "card",
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": String(FLAME_PRICE_CENTS),
-    "line_items[0][price_data][product_data][name]": "Build a Flame — Confidence & Emotional Strength Workshop — " + workshop.label,
+    "line_items[0][price_data][product_data][name]": "The Inner Flame Method™ — Confidence & Emotional Strength Workshop — " + workshop.label,
     "line_items[0][quantity]": String(row.qty),
     client_reference_id: id,
     customer_email: row.email,
