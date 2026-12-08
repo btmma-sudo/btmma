@@ -29,19 +29,18 @@ const eventStructuredData = workshops.map(workshop => ({
   offers: {
     "@type": "Offer",
     url: "https://burningtreemma.com/build-a-flame/",
-    price: "50",
+    price: "75",
     priceCurrency: "USD",
-    availability: "https://schema.org/InStock",
-    validThrough: "2026-11-29T23:59:00-05:00"
+    availability: "https://schema.org/InStock"
   }
 }));
 ---
 <BaseLayout
   title="Martial Arts Seminars & Events in Owings Mills | Burning Tree MMA"
-  description="Register for Build a Flame on December 5 or 6, 2026: a hands-on confidence and emotional strength workshop for children in Owings Mills, Maryland."
+  description="Register for Build a Flame on December 12 or 13, 2026: a hands-on confidence and emotional strength workshop for children in Owings Mills, Maryland."
   path="/seminars/"
   keywords={["martial arts events Owings Mills", "children confidence workshop Maryland", "bullying awareness workshop Baltimore County", "Burning Tree MMA events"]}
-  image="/images/build-a-flame-workshop-flyer.webp"
+  image="/images/logo.png"
 >
   <script type="application/ld+json" set:html={JSON.stringify(eventStructuredData)} />
   <div class="seminar-page">
@@ -49,7 +48,7 @@ const eventStructuredData = workshops.map(workshop => ({
       <div class="shell">
         <p class="seminar-eyebrow">BURNING TREE MIXED MARTIAL ARTS · OWINGS MILLS, MD</p>
         <h1 id="seminar-heading">Upcoming Seminars <span>&amp; Events</span></h1>
-        <p>Choose Saturday, December 5, or Sunday, December 6, for Build a Flame, a hands-on confidence and emotional strength workshop for children. Registration is $50 per child, with no fixed attendance limit.</p>
+        <p>Choose Saturday, December 12, or Sunday, December 13, for Build a Flame, a hands-on confidence and emotional strength workshop for children. Registration is $75 per child, with only 20 child spots per day, ages 4 and up.</p>
         <a class="seminar-cta" href="/build-a-flame/">EXPLORE BUILD A FLAME</a>
         <a class="seminar-cta seminar-donate-link" href="#donate">SUPPORT BURNING TREE</a>
         <p class="seminar-motto">One Tree. One Family.</p>
@@ -59,18 +58,18 @@ const eventStructuredData = workshops.map(workshop => ({
     <section class="shell seminar-events" id="events" aria-label="Upcoming martial arts seminars and events">
       <article class="seminar-card" id="build-a-flame">
         <a class="flame-flyer-link" href="/build-a-flame/" aria-label="Open Build a Flame registration and payment">
-          <img class="seminar-flyer" src="/images/build-a-flame-workshop-flyer.webp" alt="Build a Flame Confidence and Emotional Strength Workshop flyer — December 5 or 6, 2026, $50 per child, register and pay by November 29" width="1122" height="1402" loading="lazy" decoding="async" />
+          <div class="seminar-card-content"><h2>BUILD A FLAME</h2><p>December 12 &amp; 13 • $75 per child • One parent free</p><p>Ages 4 and up • Only 20 spots per day</p></div>
         </a>
         <div class="seminar-card-content">
           {workshops.map(workshop => <p class="seminar-eyebrow">{workshop.label}</p>)}
           <h2>Build <span>a Flame</span></h2>
           <p class="seminar-tagline">Strong children aren't born. They're built.</p>
           <p>Join our hands-on Confidence &amp; Emotional Strength Workshop for children. Learn to manage emotions, respond safely to bullying, handle peer pressure and build resilience and self-respect.</p>
-          <p>One interactive 60-minute workshop with no fixed attendance limit. One parent or guardian included with each child's registration.</p>
-          <p class="seminar-friend-invite"><strong>INVITE A FRIEND!</strong> We encourage every child to invite at least one friend to come along. Confidence grows when we learn together! Include every participating child in registration ($50 per child).</p>
+          <p>One interactive 60-minute workshop with only 20 child spots per day, ages 4 and up. One parent or guardian included with each child's registration.</p>
+          <p class="seminar-friend-invite"><strong>INVITE A FRIEND!</strong> We encourage every child to invite at least one friend to come along. Confidence grows when we learn together! Include every participating child in registration ($75 per child).</p>
           <div class="seminar-prices two">
-            <div><strong>$50</strong><span>Per Child</span></div>
-            <div><strong>Nov 29</strong><span>Register &amp; Pay By</span></div>
+            <div><strong>$75</strong><span>Per Child</span></div>
+            <div><strong>20</strong><span>Spots Per Day</span></div>
           </div>
           <a class="seminar-cta" href="/build-a-flame/">REGISTER FOR BUILD A FLAME</a>
         </div>
