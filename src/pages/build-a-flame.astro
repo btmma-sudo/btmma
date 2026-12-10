@@ -30,6 +30,11 @@ const workshops = Object.entries(flameTimes());
     </div>
   </section>
 
+  <section class="shell workshop-flyer-panel" aria-label="Workshop flyer">
+    <img src="/images/inner-flame-dec12-13.webp" alt="The Inner Flame Method workshop flyer" width="1344" height="1728" decoding="async" />
+    <a class="flame-button" href="#registration">REGISTER NOW — $75 PER CHILD</a>
+  </section>
+
   <section class="shell flame-benefits" aria-labelledby="flame-benefits-title">
     <p class="flame-kicker">REAL TOOLS FOR EVERYDAY CHALLENGES</p>
     <h2 id="flame-benefits-title">What children will practice</h2>
@@ -238,6 +243,8 @@ const workshops = Object.entries(flameTimes());
 })();
 </script>
 <style>
+  .workshop-flyer-panel { max-width: 760px; margin: 2rem auto; text-align: center; }
+  .workshop-flyer-panel img { display: block; width: 100%; height: auto; object-fit: contain; margin: 0 auto 1rem; }
   .flame-workshop{background:#100d0c;color:#f9f6f0;padding-bottom:2rem}
   .flame-workshop h1,.flame-workshop h2,.flame-workshop h3{color:#fff;-webkit-text-stroke:0}
   .flame-hero{position:relative;overflow:hidden;padding:clamp(2.5rem,5vw,5rem) 0;background:radial-gradient(ellipse at 80% 15%,rgba(245,96,15,.47),transparent 42%),radial-gradient(ellipse at 25% 90%,rgba(173,9,9,.48),transparent 50%),linear-gradient(135deg,#15100e,#2e0b0c 58%,#0b0b0b);border-bottom:4px solid #db4019}
