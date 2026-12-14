@@ -8,7 +8,7 @@ import {
 export const prerender = false;
 const secondsNow = () => Math.floor(Date.now() / 1000);
 // Stripe Checkout must stay open at least 30 minutes, so stop new purchases
-// in the final 30 minutes to guarantee payment can't finish after Nov 29.
+// in the final 30 minutes to guarantee payment can't finish after Jan 29.
 const deadlinePassed = () => Date.now() + 30 * 60 * 1000 >= FLAME_DEADLINE;
 
 async function turnstileVerified(env, request, token) {
@@ -52,7 +52,7 @@ export async function GET({ request, locals }) {
   }
   return json({ ready, closed: deadlinePassed(), eventDate: FLAME_DATE,
     pricePerChildCents: FLAME_PRICE_CENTS,
-    sessions, message: deadlinePassed() ? "Online registration closed on November 29." :
+    sessions, message: deadlinePassed() ? "Online registration closed on January 29." :
       ready ? "" : "Online registration is being prepared. Please contact the studio before sending payment." });
 }
 export async function POST({ request, locals }) {
@@ -67,7 +67,7 @@ export async function POST({ request, locals }) {
   if (!checkoutReady(env))
     return json({ error: "Registration is being configured. No charge has been made. Call 410-218-0894." }, 503);
   if (deadlinePassed())
-    return json({ error: "Registration closed November 29. Please call the studio." }, 409);
+    return json({ error: "Registration closed January 29. Please call the studio." }, 409);
   let input;
   try { input = await request.json(); } catch { return json({ error: "Invalid registration details." }, 400); }
   const row = normalizeSubmission(input);

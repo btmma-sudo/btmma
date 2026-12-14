@@ -1,17 +1,17 @@
 // Isolated Build a Flame workshop checkout. Never uses trial, seminar or portal rows.
 export const FLAME_SOURCE = "btmma_build_a_flame_2026_v1";
 export const FLAME_PRICE_CENTS = 5000;
-export const FLAME_DATE = "2026-12-05";
-export const FLAME_DEADLINE = Date.parse("2026-11-30T05:00:00Z"); // Nov 29, 11:59 PM EST.
+export const FLAME_DATE = "2027-01-30";
+export const FLAME_DEADLINE = Date.parse("2027-01-30T05:00:00Z"); // Jan 29, 11:59 PM EST.
 export const FLAME_DURATION_MINUTES = 60;
 const sessions = {
   one: {
     date: FLAME_DATE, time: "11:45", endTime: "12:45",
-    label: "Saturday, December 5 • 11:45 AM–12:45 PM ET"
+    label: "Saturday, January 30, 2027 • 11:45 AM–12:45 PM ET"
   },
   two: {
-    date: "2026-12-06", time: "13:30", endTime: "14:30",
-    label: "Sunday, December 6 • 1:30–2:30 PM ET"
+    date: "2027-01-31", time: "13:30", endTime: "14:30",
+    label: "Sunday, January 31, 2027 • 1:30–2:30 PM ET"
   }
 };
 export const FLAME_SESSIONS = Object.keys(sessions);

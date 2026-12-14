@@ -2,27 +2,88 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SeminarDonations from "../components/SeminarDonations.astro";
 
+import { flameTimes } from "../lib/build-a-flame.js";
 
+const workshops = Object.values(flameTimes());
+const eventStructuredData = workshops.map(workshop => ({
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: "Build a Flame — Confidence & Emotional Strength Workshop",
+  description: "A hands-on confidence and emotional strength workshop for children featuring practical responses to bullying, emotion management, peer pressure and resilience.",
+  startDate: workshop.date + "T" + workshop.time + ":00-05:00",
+  endDate: workshop.date + "T" + workshop.endTime + ":00-05:00",
+  eventStatus: "https://schema.org/EventScheduled",
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  location: {
+    "@type": "Place",
+    name: "Burning Tree Mixed Martial Arts",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "10210 S. Dolfield Rd., Suite C",
+      addressLocality: "Owings Mills",
+      addressRegion: "MD",
+      postalCode: "21117",
+      addressCountry: "US"
+    }
+  },
+  offers: {
+    "@type": "Offer",
+    url: "https://burningtreemma.com/build-a-flame/",
+    price: "50",
+    priceCurrency: "USD",
+    availability: "https://schema.org/InStock",
+    validThrough: "2027-01-29T23:59:00-05:00"
+  }
+}));
 ---
 <BaseLayout
   title="Martial Arts Seminars & Events in Owings Mills | Burning Tree MMA"
-  description="Explore upcoming martial arts seminars and events at Burning Tree MMA in Owings Mills, Maryland."
+  description="Register for Build a Flame on January 30 or 31, 2027: a hands-on confidence and emotional strength workshop for children in Owings Mills, Maryland."
   path="/seminars/"
   keywords={["martial arts events Owings Mills", "children confidence workshop Maryland", "bullying awareness workshop Baltimore County", "Burning Tree MMA events"]}
+  image="/images/logo.png"
 >
+  <script type="application/ld+json" set:html={JSON.stringify(eventStructuredData)} />
   <div class="seminar-page">
     <section class="seminar-hero" aria-labelledby="seminar-heading">
       <div class="shell">
         <p class="seminar-eyebrow">BURNING TREE MIXED MARTIAL ARTS · OWINGS MILLS, MD</p>
         <h1 id="seminar-heading">Upcoming Seminars <span>&amp; Events</span></h1>
-        <p>Check back soon for our next seminar or special event.</p>
+        <p>Choose Saturday, January 30, or Sunday, January 31, for Build a Flame, a hands-on confidence and emotional strength workshop for children. Registration is $50 per child, with no fixed attendance limit.</p>
+        <a class="seminar-cta" href="/build-a-flame/">EXPLORE BUILD A FLAME</a>
         <a class="seminar-cta seminar-donate-link" href="#donate">SUPPORT BURNING TREE</a>
         <p class="seminar-motto">One Tree. One Family.</p>
       </div>
     </section>
 
     <section class="shell seminar-events" id="events" aria-label="Upcoming martial arts seminars and events">
-      <p>New events will be announced soon.</p>
+      <article class="seminar-card" id="build-a-flame">
+        <a class="flame-flyer-link" href="/build-a-flame/" aria-label="Open Build a Flame registration and payment">
+          <svg class="seminar-flyer" viewBox="0 0 1122 1402" role="img" aria-label="Build a Flame, January 30 or 31, 2027. Register and pay by January 29.">
+            <image href="/images/build-a-flame-workshop-flyer.webp" width="1122" height="1402" />
+            <rect x="129" y="934" width="357" height="100" fill="#100b08" />
+            <rect x="211" y="1104" width="532" height="59" fill="#730e08" />
+            <g font-family="Arial, sans-serif" font-weight="900" font-style="italic" fill="white" font-size="34">
+              <text x="135" y="969" textLength="338" lengthAdjust="spacingAndGlyphs">SATURDAY, JANUARY 30</text>
+              <text x="135" y="1021" textLength="338" lengthAdjust="spacingAndGlyphs">SUNDAY, JANUARY 31</text>
+              <text x="478" y="1155" text-anchor="middle" font-size="60" fill="#ffda42">JANUARY 29</text>
+            </g>
+          </svg>
+        </a>
+        <div class="seminar-card-content">
+          {workshops.map(workshop => <p class="seminar-eyebrow">{workshop.label}</p>)}
+          <h2>Build <span>a Flame</span></h2>
+          <p class="seminar-tagline">Strong children aren't born. They're built.</p>
+          <p>Join our hands-on Confidence &amp; Emotional Strength Workshop for children. Learn to manage emotions, respond safely to bullying, handle peer pressure and build resilience and self-respect.</p>
+          <p>One interactive 60-minute workshop with no fixed attendance limit. One parent or guardian included with each child's registration.</p>
+          <p class="seminar-friend-invite"><strong>INVITE A FRIEND!</strong> We encourage every child to invite at least one friend to come along. Confidence grows when we learn together! Include every participating child in registration ($50 per child).</p>
+          <div class="seminar-prices two">
+            <div><strong>$50</strong><span>Per Child</span></div>
+            <div><strong>Jan 29</strong><span>Register &amp; Pay By</span></div>
+          </div>
+          <a class="seminar-cta" href="/build-a-flame/">REGISTER FOR BUILD A FLAME</a>
+        </div>
+      </article>
     </section>
     <SeminarDonations />
   </div>
@@ -43,8 +104,17 @@ import SeminarDonations from "../components/SeminarDonations.astro";
   .seminar-donate-link { margin-left: .5rem; }
   .seminar-events { display: grid; grid-template-columns: minmax(0, 830px); justify-content: center; gap: 1.7rem; padding-top: 3rem; padding-bottom: 3rem; }
   .seminar-card { background: #1c1c1c; border: 1px solid #65302c; border-radius: .65rem; overflow: hidden; display: flex; flex-direction: column; }
-
-
+  #build-a-flame > .flame-flyer-link {
+    display: grid; place-items: center; width: 100%; aspect-ratio: 5 / 4;
+    max-height: 490px; padding: 12px; overflow: hidden;
+    background: radial-gradient(ellipse at center, #33110d 0%, #130c0a 76%, #090909 100%);
+  }
+  #build-a-flame > .flame-flyer-link > svg.seminar-flyer {
+    display: block; width: 100%; height: 100%; max-width: 100%;
+    max-height: 100%; object-fit: contain; object-position: center;
+    border-radius: 4px; background: transparent;
+  }
+  #build-a-flame > .flame-flyer-link:focus-visible { outline: 3px solid #ffb65c; outline-offset: -3px; }
   .seminar-card-content { padding: 1.5rem 1.5rem 1.8rem; display: flex; flex-direction: column; flex: 1; }
   .seminar-card h2 { margin: .3rem 0 .5rem; font: 900 clamp(1.6rem, 2.7vw, 2.4rem)/1.18 'Black Ops One', 'Open Sans', sans-serif; color: #fff; }
   .seminar-card p { color: #ececec; line-height: 1.65; }
@@ -59,6 +129,7 @@ import SeminarDonations from "../components/SeminarDonations.astro";
   .seminar-prices span { display: block; color: #eaeaea; font-size: .79rem; font-weight: 700; }
   @media (max-width: 860px) {
     .seminar-events { grid-template-columns: minmax(0, 1fr); }
+    #build-a-flame > .flame-flyer-link { max-height: none; aspect-ratio: 5 / 4; }
   }
   @media (max-width: 520px) {
     .seminar-card-content { padding: 1.2rem; }

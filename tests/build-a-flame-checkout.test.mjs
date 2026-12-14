@@ -136,14 +136,14 @@ async function check(env, sessionId) {
   return {status:result.status,body:await result.json()};
 }
 test("workshop price, exact Saturday and Sunday times, no attendance cap", () => {
-  assert.equal(FLAME_DATE,"2026-12-05");
+  assert.equal(FLAME_DATE,"2027-01-30");
   assert.equal(FLAME_PRICE_CENTS,5000);
   assert.deepEqual(FLAME_SESSIONS,["one","two"]);
   assert.match(flameTimes().one.label,/11:45 AM.*12:45 PM/);
-  assert.equal(flameTimes().two.date,"2026-12-06");
+  assert.equal(flameTimes().two.date,"2027-01-31");
   assert.match(flameTimes().two.label,/1:30.*2:30 PM/);
   assert.ok(!("FLAME_CAPACITY" in flameTimes()));
-  assert.equal(FLAME_DEADLINE,Date.parse("2026-11-30T05:00:00Z"));
+  assert.equal(FLAME_DEADLINE,Date.parse("2027-01-30T05:00:00Z"));
   assert.equal(checkoutReady({}),false);
 });
 test("parent form validation, consent and per-transaction child handling", () => {
@@ -236,7 +236,7 @@ test("no overall attendance limit: 15 simulated children across separate guardia
     assert.ok([...w.db.rows.values()].every(row=>row.status==="checkout_open"));
   } finally { w.restore(); }
 });
-test("registration closes after November 29 Eastern cutoff",async () => {
+test("registration closes after January 29 Eastern cutoff",async () => {
   const w=mockWorld();
   const oldNow=Date.now;
   try {
