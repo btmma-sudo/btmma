@@ -37,6 +37,8 @@ jobs:
         run: node --test tests/student-funnel-handoff.test.mjs
       - name: Test school push notification encryption and validation (no real sends)
         run: node --test tests/school-notifications.test.mjs
+      - name: Test private lesson 30- and 60-minute scheduling rules
+        run: node --test tests/private-lessons-duration.test.mjs
       - name: Validate Astro and TypeScript
         run: npm run check
       - name: Build website and sitemap
