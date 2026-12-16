@@ -66,7 +66,7 @@ Astro.response.headers.set("Content-Security-Policy",
             <label>Available until (Eastern)<input id="slot-end" name="endTime" type="time" step="1800" required /></label>
             <button type="submit" id="add-submit">PUBLISH TIMES</button>
           </form>
-          <p class="hint">Example: Tuesday, 8–10 PM creates four internal half-hour blocks, allowing two consecutive 60-minute lessons. On Sunday, select the 9 AM–2 PM or 4–6 PM session separately. Students can book only 60-minute appointments when two consecutive blocks are available. Only publish days you are personally free, at least 24 hours ahead and within 90 days.</p>
+          <p class="hint">Example: Tuesday, 8–10 PM creates four internal half-hour blocks, allowing four 30-minute lessons or two 60-minute lessons. On Sunday, select the 9 AM–2 PM or 4–6 PM session separately. Students can book only 60-minute appointments when two consecutive blocks are available. Only publish days you are personally free, at least 24 hours ahead and within 90 days.</p>
           <p id="add-status" class="status" role="status" aria-live="polite"></p>
         </section>
         <section class="box" aria-labelledby="bookings-title">
@@ -115,7 +115,7 @@ Astro.response.headers.set("Content-Security-Policy",
           $('slot-time').addEventListener('change',()=>{
             const w=currentWindow();
             if(!w)return;
-            const end=$('slot-end'),earliest=minuteVal($('slot-time').value||'00:00')+60;
+            const end=$('slot-end'),earliest=minuteVal($('slot-time').value||'00:00')+30;
             end.min=fmtTime(Math.min(w.end,earliest));
             if(end.value&&minuteVal(end.value)<earliest)end.value='';
           });
