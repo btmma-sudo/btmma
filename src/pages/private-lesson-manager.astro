@@ -66,7 +66,7 @@ Astro.response.headers.set("Content-Security-Policy",
             <label>Available until (Eastern)<input id="slot-end" name="endTime" type="time" step="1800" required /></label>
             <button type="submit" id="add-submit">PUBLISH TIMES</button>
           </form>
-          <p class="hint">Example: Tuesday, 8–10 PM creates four internal half-hour blocks, allowing two consecutive 60-minute lessons. On Sunday, select the 9 AM–2 PM or 4–6 PM session separately. Students can book only 60-minute appointments when two consecutive blocks are available. Only publish days you are personally free, at least 24 hours ahead and within 90 days.</p>
+          <p class="hint">Example: Tuesday, 8–10 PM creates four internal half-hour blocks, allowing four 30-minute lessons or two 60-minute lessons. On Sunday, select the 9 AM–2 PM or 4–6 PM session separately. Students can book 30-minute appointments with one open block or 60-minute appointments with two consecutive open blocks. Only publish days you are personally free, at least 24 hours ahead and within 90 days.</p>
           <p id="add-status" class="status" role="status" aria-live="polite"></p>
         </section>
         <section class="box" aria-labelledby="bookings-title">
@@ -76,7 +76,7 @@ Astro.response.headers.set("Content-Security-Policy",
         </section>
         <section class="box" aria-labelledby="slots-title">
           <h2 id="slots-title">Published Appointment Slots</h2>
-          <p class="muted">Availability is managed in internal 30-minute blocks, but students can only book 60-minute appointments. You can close an unbooked block at any time; each booked lesson reserves two adjacent blocks.</p>
+          <p class="muted">Availability is managed in 30-minute blocks. A 30-minute lesson reserves one block; a 60-minute lesson reserves two adjacent blocks. You can close an unbooked block at any time.</p>
           <div class="records" id="private-slots"><p class="muted">Loading schedule…</p></div>
         </section>
         <p class="hint">For booking assistance: Coach David, <a href="tel:+14102180894" class="navlink">(410) 218-0894</a> · <a href="/student-portal/" class="navlink">Return to Student Portal</a></p>
@@ -106,8 +106,8 @@ Astro.response.headers.set("Content-Security-Policy",
             const dow=new Date(day+'T12:00:00Z').getUTCDay();
             $('slot-session-label').hidden=dow!==0;
             const w=currentWindow(),start=$('slot-time'),end=$('slot-end');
-            start.min=fmtTime(w.start);start.max=fmtTime(w.end-60);start.value=fmtTime(w.start);
-            end.min=fmtTime(w.start+60);end.max=fmtTime(w.end);end.value='';
+            start.min=fmtTime(w.start);start.max=fmtTime(w.end-30);start.value=fmtTime(w.start);
+            end.min=fmtTime(w.start+30);end.max=fmtTime(w.end);end.value='';
             $('add-status').textContent='Choose your ending time for this available window.';
           }
           $('slot-date').addEventListener('change',updateStartTime);
@@ -115,7 +115,7 @@ Astro.response.headers.set("Content-Security-Policy",
           $('slot-time').addEventListener('change',()=>{
             const w=currentWindow();
             if(!w)return;
-            const end=$('slot-end'),earliest=minuteVal($('slot-time').value||'00:00')+60;
+            const end=$('slot-end'),earliest=minuteVal($('slot-time').value||'00:00')+30;
             end.min=fmtTime(Math.min(w.end,earliest));
             if(end.value&&minuteVal(end.value)<earliest)end.value='';
           });

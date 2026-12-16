@@ -2,7 +2,7 @@
 import {getPortalEnv,getPortalAccount,secureHeaders,validSameOrigin} from "./student-portal-auth.js";
 
 export const PROGRAMS = ["American Kenpo Karate","Muay Thai","Wing Chun","Self-Defense","Leadership","Not sure yet"];
-export const DURATIONS = [60];
+export const DURATIONS = [30,60];
 export const STEP_MINUTES = 30;
 const ZONE = "America/New_York";
 const et = new Intl.DateTimeFormat("en-US", {timeZone:ZONE,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
@@ -50,7 +50,7 @@ export function allowedHalfHour(day,time) {
 export function allowedPublishWindow(day,startTime,endTime) {
   if(!validTime(startTime)||!validTime(endTime))return false;
   const start=minutes(startTime),end=minutes(endTime);
-  return start%STEP_MINUTES===0 && end%STEP_MINUTES===0 && end-start>=60 &&
+  return start%STEP_MINUTES===0 && end%STEP_MINUTES===0 && end-start>=30 &&
     privateHoursWindows(day).some(w=>start>=w.start && end<=w.end);
 }
 export function futureDateTime(day,time) {

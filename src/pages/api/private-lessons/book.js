@@ -31,7 +31,7 @@ export async function POST({request,locals}) {
   if(typeof slotId!=="string"||!/^[a-f0-9-]{36}$/i.test(slotId)||!DURATIONS.includes(duration)||
      !validName(name)||!validName(student)||!validEmail(email)||!validPhone(phone)||
      !PROGRAMS.includes(program)||goals.length>500)
-    return json({ok:false,error:"Please choose a 60-minute lesson and complete all required fields."},400);
+    return json({ok:false,error:"Please choose a 30- or 60-minute lesson and complete all required fields."},400);
   if(!await verifyTurnstile(env,request,body?.turnstileToken))
     return json({ok:false,error:"Security check expired. Complete it again and retry."},403);
   const db=env.LIVE_TRIAL_DB;
@@ -46,7 +46,7 @@ export async function POST({request,locals}) {
     return json({ok:false,error:"That time is no longer available. Please choose another."},409);
 
   let secondBlock=null;
-  // Every reservation occupies two adjacent 30-minute database blocks.
+  // A 30-minute reservation occupies one block; a 60-minute reservation occupies two adjacent blocks.
   if(duration===60) {
     const nextTime=clock(minutes(slot.time)+30);
     try {
