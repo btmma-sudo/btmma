@@ -35,7 +35,7 @@ const seo = {
     <ol class="private-steps-list">
      <li><a href="#booking"><span class="private-step-number" aria-hidden="true">1</span><span class="private-step-content"><strong>REGISTER</strong><span>Choose your package and complete your registration information.</span></span></a></li>
      <li><a href="#booking"><span class="private-step-number" aria-hidden="true">2</span><span class="private-step-content"><strong>MAKE YOUR PAYMENT</strong><span>Select your payment method and complete payment.</span></span></a></li>
-     <li><a href="#appointment-calendar"><span class="private-step-number" aria-hidden="true">3</span><span class="private-step-content"><strong>CHOOSE YOUR DATE &amp; TIME</strong><span>Once payment is verified, select an available 60-minute appointment.</span></span></a></li>
+     <li><a href="#appointment-calendar"><span class="private-step-number" aria-hidden="true">3</span><span class="private-step-content"><strong>CHOOSE YOUR DATE &amp; TIME</strong><span>Once payment is verified, select an available 30- or 60-minute appointment.</span></span></a></li>
     </ol>
     <p class="private-steps-note">Appointments depend on times released by Coach David. If none are available yet, text <a href="sms:+14102180894">410-218-0894</a> to arrange your lesson.</p>
    </div>
@@ -46,7 +46,7 @@ const seo = {
      <p class="private-eyebrow">BURNING TREE MIXED MARTIAL ARTS · OWINGS MILLS, MD</p>
      <h1>TAKE YOUR TRAINING <span>TO THE NEXT LEVEL.</span></h1>
      <p class="private-intro">PERSONAL ATTENTION. <strong>REAL PROGRESS.</strong></p>
-     <p>Focused, one-on-one martial arts coaching for kids, teens and adults. Build confidence, sharpen technique and work directly on your personal goals. Every private lesson appointment is 60 minutes.</p>
+     <p>Focused, one-on-one martial arts coaching for kids, teens and adults. Build confidence, sharpen technique and work directly on your personal goals. Choose a 30- or 60-minute private lesson appointment.</p>
      <div class="private-buttons"><a class="private-btn" href="#packages">SEE ALL FOUR PACKAGES</a><a class="private-btn private-outline" href="#booking">REGISTER &amp; PAY ONLINE</a><a class="private-btn private-outline" href="#appointment-calendar">VIEW LESSON CALENDAR</a></div>
      <p class="private-motto">ONE TREE. ONE FAMILY.</p>
     </div>
@@ -58,7 +58,7 @@ const seo = {
   </section>
 
   <section class="private-wrap private-section" id="packages">
-   <div class="private-heading"><p class="private-eyebrow">PERSONAL ATTENTION. REAL PROGRESS.</p><h2>PRIVATE LESSON <span>PACKAGES</span></h2><p>Every package includes personalized one-on-one instruction. Every lesson is 60 minutes.</p></div>
+   <div class="private-heading"><p class="private-eyebrow">PERSONAL ATTENTION. REAL PROGRESS.</p><h2>PRIVATE LESSON <span>PACKAGES</span></h2><p>Every package includes personalized one-on-one instruction. Choose 30- or 60-minute appointments.</p></div>
    <div class="private-cards">
     {packs.map(p => (
      <article class:list={["private-card",p.id==="mastery"&&"private-master"]}>
@@ -162,7 +162,7 @@ const seo = {
     <a class="private-btn" href="/corporate-self-defense/">VIEW GROUP WORKSHOP PACKAGES</a>
    </div>
   </section>
-  <section class="private-wrap private-faq"><h2>PRIVATE LESSONS FAQ</h2><details><summary>How long is a private lesson?</summary><p>All private lesson appointments are 60 minutes. Our Basic, Advanced, Elite and Mastery packages also include 60-minute sessions.</p></details><details><summary>Can beginners take private lessons?</summary><p>Yes. Coaching is personalized for beginners and more experienced students, including children, teens and adults.</p></details><details><summary>How do I book a specific session time?</summary><p>Use the booking calendar on this page once appointment availability has been released. Choose a 60-minute appointment, then your preferred date and time. Package checkout does not automatically reserve an appointment. If online booking is not open yet, text Coach David at 410-218-0894 to arrange a time after payment verification.</p></details><details><summary>Is this separate from the $29 special?</summary><p>Yes. These coaching packages are standalone one-on-one lessons, separate from introductory classes and regular tuition.</p></details></section>
+  <section class="private-wrap private-faq"><h2>PRIVATE LESSONS FAQ</h2><details><summary>How long is a private lesson?</summary><p>Private lesson appointments are available in 30- or 60-minute lengths. Our Basic, Advanced, Elite and Mastery packages also include 60-minute sessions.</p></details><details><summary>Can beginners take private lessons?</summary><p>Yes. Coaching is personalized for beginners and more experienced students, including children, teens and adults.</p></details><details><summary>How do I book a specific session time?</summary><p>Use the booking calendar on this page once appointment availability has been released. Choose a 30- or 60-minute appointment, then your preferred date and time. Package checkout does not automatically reserve an appointment. If online booking is not open yet, text Coach David at 410-218-0894 to arrange a time after payment verification.</p></details><details><summary>Is this separate from the $29 special?</summary><p>Yes. These coaching packages are standalone one-on-one lessons, separate from introductory classes and regular tuition.</p></details></section>
  </div>
  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" is:inline async defer></script>
  <script is:inline>
