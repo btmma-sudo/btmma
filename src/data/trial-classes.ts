@@ -44,5 +44,5 @@ export function trialClassEligible(dob: string, slot: { id: string; group: strin
   if (!Number.isInteger(age) || age < 4 || age > 110 || slot.group !== trialClassGroup(dob, classDate)) return false;
   const time = slot.id.slice(11, 16);
   if (slot.group === "teens-adults") return time === "19:00" || time === "10:30";
-  return time === "09:30" || (time === "17:00" && age <= 6) || (time === "18:00" && age >= 6);
+  return time === "09:30" || (time === "17:00" && age <= 6) || (time === "18:00" && age >= 7);
 }
