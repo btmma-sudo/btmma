@@ -64,7 +64,7 @@ export async function sendPush(config,subscription,notice) {
   if(!allowedEndpoint(subscription.endpoint)) throw Error("Invalid endpoint");
   const aud=new URL(subscription.endpoint).origin;
   const unsigned=b64(bytes(JSON.stringify({typ:"JWT",alg:"ES256"})))+"."+b64(bytes(JSON.stringify({
-    aud,exp:Math.floor(Date.now()/1000)+3600,sub:"mailto:info@burningtreemma.com"
+    aud,exp:Math.floor(Date.now()/1000)+3600,sub:"mailto:coachdavid@burningtreemma.com"
   })));
   const signingKey=await crypto.subtle.importKey("jwk",config.key,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);
   const signature=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},signingKey,bytes(unsigned)));

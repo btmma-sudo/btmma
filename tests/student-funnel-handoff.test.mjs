@@ -31,6 +31,7 @@ test("the receipt email sends once per Airtable record, without creating a booki
     assert.equal(captured.options.headers["Idempotency-Key"], "btmma-inquiry-received/" + recordId);
     const payload = JSON.parse(captured.options.body);
     assert.equal(payload.to[0], "parent@example.com");
+    assert.equal(payload.reply_to, "coachdavid@burningtreemma.com");
     assert.match(payload.text, /your-first-class\//);
     assert.match(payload.text, /does not book a class or create a paid membership/);
     assert.doesNotMatch(payload.text, /Stripe|card number|automatic tuition/i);
@@ -56,5 +57,6 @@ test("funnel handoff routes and consent protections remain in place", () => {
   assert.match(receiptRoute, /\[FIELDS\.welcomeEmailSent\]: true/);
   assert.match(receiptRoute, /smsConsent = !isClassHelp/);
   assert.match(trial, /your-first-class\//);
+  assert.match(trial, /reply_to: "coachdavid@burningtreemma\.com"/);
   assert.match(firstClass, /\$29/);
 });

@@ -10,7 +10,7 @@ async function sendEmail(env,to,subject,html){
   try {
     const r=await fetch("https://api.resend.com/emails",{
       method:"POST",headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({from:"Burning Tree MMA <noreply@burningtreemma.com>",to:[to],subject,html})
+      body:JSON.stringify({from:"Burning Tree MMA <noreply@burningtreemma.com>",reply_to:"coachdavid@burningtreemma.com",to:[to],subject,html})
     });
     return r.ok;
   } catch{return false;}
@@ -87,7 +87,7 @@ export async function POST({request,locals}) {
     <b>Phone:</b> ${escapeHtml(phone)}<br/><b>Email:</b> ${escapeHtml(email)}<br/>
     <b>Program:</b> ${escapeHtml(program)}</p><p><b>Goals:</b> ${escapeHtml(goals||"Not supplied")}</p>
     <p><b>Booking reference:</b> ${escapeHtml(id)}</p>`;
-  const ownerEmail=String(env.PRIVATE_LESSON_NOTIFICATION_EMAIL||"david@burningtreemma.com").trim();
+  const ownerEmail=String(env.PRIVATE_LESSON_NOTIFICATION_EMAIL||"coachdavid@burningtreemma.com").trim();
   const emails=await Promise.all([
     sendEmail(env,email,"Your "+duration+"-minute private lesson at Burning Tree MMA",
       `<h2>Your Private Lesson Is Scheduled</h2><p>Hello ${escapeHtml(name)},</p><p>Your session is confirmed at Burning Tree MMA, 10210 S Dolfield Rd, Owings Mills, MD 21117.</p>${details}<p>Questions? Text or call Coach David at (410) 218-0894. Booking does not collect payment.</p>`),

@@ -181,6 +181,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         },
         body: JSON.stringify({
           from: "Burning Tree MMA <noreply@burningtreemma.com>",
+          reply_to: "coachdavid@burningtreemma.com",
           to: [email],
           subject: `Your ${service} Appointment – Burning Tree MMA`,
           html: customerEmail({ service, date, time, name }),

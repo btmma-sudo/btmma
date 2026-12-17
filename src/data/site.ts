@@ -109,7 +109,7 @@ export const site = {
   phoneHref: "+14102180894",
   textPhone: "410-218-0894",
   textPhoneHref: "+14102180894",
-  email: "info@burningtreemma.com",
+  email: "coachdavid@burningtreemma.com",
   addressLine1: "10210 S Dolfield Rd, Suite C",
   city: "Owings Mills",
   region: "MD",

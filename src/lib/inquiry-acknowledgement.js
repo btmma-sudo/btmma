@@ -27,7 +27,7 @@ export async function sendInquiryAcknowledgement(env, { email, recordId }) {
       },
       body: JSON.stringify({
         from: "Burning Tree MMA <noreply@burningtreemma.com>",
-        reply_to: "info@burningtreemma.com",
+        reply_to: "coachdavid@burningtreemma.com",
         to: [email],
         subject: "We received your Burning Tree inquiry",
         text: body

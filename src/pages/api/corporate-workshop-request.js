@@ -52,7 +52,7 @@ async function saveToCrmLeads(env,fields,corporateId){
 }
 async function notify(env,fields,id){
   if(!env.RESEND_API_KEY)return;
-  const recipient=String(env.CORPORATE_WORKSHOP_NOTIFICATION_EMAIL||"hybridkenpokarare@gmail.com").trim();
+  const recipient=String(env.CORPORATE_WORKSHOP_NOTIFICATION_EMAIL||"coachdavid@burningtreemma.com").trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient))return;
   const line=Object.entries(fields).map(([k,v])=>"<p><strong>"+escape(k)+":</strong> "+escape(v)+"</p>").join("");
   try{await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:"Burning Tree MMA <noreply@burningtreemma.com>",to:[recipient],subject:"New Corporate Workshop Request: "+fields["Organization"],html:"<h2>New Corporate Workshop Inquiry</h2>"+line+"<p>Airtable reference: "+escape(id)+"</p><p>Please contact the organizer to confirm availability and payment before booking.</p>"})});}catch{}

@@ -81,7 +81,7 @@ async function send(env,to,subject,body){
   if(!env.RESEND_API_KEY||!emailRe.test(to))return false;
   try{
     const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({from:"Burning Tree MMA <noreply@burningtreemma.com>",to:[to],subject,html:body})});
+      body:JSON.stringify({from:"Burning Tree MMA <noreply@burningtreemma.com>",reply_to:"coachdavid@burningtreemma.com",to:[to],subject,html:body})});
     return r.ok;
   }catch{return false;}
 }
@@ -221,7 +221,7 @@ export async function POST({request,locals}){
    const review=new URL("/api/birthday-party",request.url);
    review.searchParams.set("action","review");review.searchParams.set("ref",row.id);
    review.searchParams.set("auth",await signature(env,"staff|"+row.id));
-   const notifyTo=str(env.BIRTHDAY_PARTY_NOTIFICATION_EMAIL||"hybridkenpokarare@gmail.com",254);
+   const notifyTo=str(env.BIRTHDAY_PARTY_NOTIFICATION_EMAIL||"coachdavid@burningtreemma.com",254);
    await send(env,notifyTo,"New birthday party request — "+row.preferred_date,
       "<h2>New Burning Tree Birthday Party Inquiry</h2><p>Contact: "+esc(row.contact_name)+
       "<br>Email: "+esc(row.email)+"<br>Phone: "+esc(row.phone)+"<br>Birthday child: "+esc(row.birthday_name)+

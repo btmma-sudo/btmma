@@ -61,7 +61,7 @@ async function saveCrmLead(env,info,reference){
 }
 async function notifyStaff(env,info,reference,crmSynced){
   if(!env.RESEND_API_KEY)return false;
-  const recipient=String(env.STUDIO_RENTAL_NOTIFICATION_EMAIL||env.CORPORATE_WORKSHOP_NOTIFICATION_EMAIL||"hybridkenpokarare@gmail.com").trim();
+  const recipient=String(env.STUDIO_RENTAL_NOTIFICATION_EMAIL||env.CORPORATE_WORKSHOP_NOTIFICATION_EMAIL||"coachdavid@burningtreemma.com").trim();
   if(!emailPattern.test(recipient))return false;
   const details={Reference:reference,"Contact name":info.name,"Organization":info.organization||"Not supplied",Email:info.email,Phone:info.phone,"Event type":info.purpose,"Group size":info.guests,"Preferred date":info.date||"Flexible","Preferred time":info.time,"Duration":info.duration,"Rental price":rentalPriceLabel(info),Notes:info.notes||"None","Airtable CRM":crmSynced?"Synced":"Review required"};
   const body="<h2>New Studio Rental Inquiry</h2>"+Object.entries(details).map(([k,v])=>"<p><strong>"+esc(k)+":</strong> "+esc(v)+"</p>").join("")+"<p>This is an inquiry only. Confirm pricing, availability, capacity, and rental terms before accepting or charging a deposit.</p>";

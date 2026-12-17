@@ -43,7 +43,7 @@ export async function sendTrialConfirmation(env, { recordId, email, paid, issued
       },
       body: JSON.stringify({
         from: "Burning Tree MMA <noreply@burningtreemma.com>",
-        reply_to: "info@burningtreemma.com",
+        reply_to: "coachdavid@burningtreemma.com",
         to: [email],
         subject: paid ? "Your Burning Tree $29 trial payment is verified" : "Your Burning Tree trial registration was received",
         text
