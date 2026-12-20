@@ -3,7 +3,6 @@ export const prerender = false;
 import type { APIRoute } from "astro";
 import { studentAgeGroups } from "../lib/class-help";
 import { weeklySchedule } from "../data/schedule";
-import { sendOwnerSms } from "../lib/owner-sms.js";
 import { sendInquiryAcknowledgement } from "../lib/inquiry-acknowledgement.js";
 
 const transferSources = ["/kids-martial-arts/#transfer-inquiry", "/teens-adults-martial-arts/#transfer-inquiry"];
@@ -30,8 +29,6 @@ const FIELDS = {
   acquisitionMedium: "fldoBSwtfIDnQBU4S",
   utmCampaign: "fld6kkeJbxMN5aAKx",
   originalReferrer: "fldUXoAZPEi4NPegv",
-  smsConsent: "fldnhZMo4eWpK0hOD",
-  smsConsentRecordedAt: "fldewgpFJYCZ4I5oG",
   welcomeEmailSent: "fldjb21fTjrI295aN"
 } as const;
 
@@ -72,7 +69,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const name = formText(form, "fullName", 140);
   const phone = isClassHelp ? (email ? "" : preferredContact) : formText(form, "phone", 40);
   // Only an explicit, optional, checked website opt-in counts as permission.
-  const smsConsent = !isClassHelp && phone.length > 0 && formText(form, "smsConsent", 10) === "yes";
   const program = formText(form, "programInterest", 120);
   const comments = formText(form, "comments", 3000);
   const source = formText(form, "source", 500) || "/";
@@ -152,10 +148,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
   };
   if (email) fields[FIELDS.email] = email;
   if (phone) fields[FIELDS.phone] = phone;
-  if (smsConsent) {
-    fields[FIELDS.smsConsent] = true;
-    fields[FIELDS.smsConsentRecordedAt] = new Date().toISOString();
-  }
   if (isClassHelp) {
     const notes = [
       isTransfer ? "Experienced student inquiry" : "Class inquiry",
@@ -252,10 +244,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   // Follow up with an acknowledgment only for an actual saved, valid email.
   // Provider failures never erase an accepted lead or claim an email was sent.
-  const [emailAccepted] = await Promise.all([
-    email ? sendInquiryAcknowledgement(env, { email, recordId: savedRecordId }) : Promise.resolve(false),
-    sendOwnerSms(env, "inquiry").then(() => false)
-  ]);
+  const emailAccepted = email ? await sendInquiryAcknowledgement(env, { email, recordId: savedRecordId }) : false;
   if (emailAccepted) {
     try {
       const updated = await fetch(
