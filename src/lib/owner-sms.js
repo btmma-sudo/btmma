@@ -48,34 +48,7 @@ export async function checkOwnerSmsAuthentication(env) {
   }
 }
 
-export async function sendOwnerSms(env, kind) {
-  const { accountSid, authToken } = twilioCredentials(env);
-  const from = String(env.TWILIO_SMS_FROM ?? "").trim();
-  const to = String(env.OWNER_SMS_TO ?? "").trim();
-  if (!accountSid || !authToken || !from || !to) return;
-
-  try {
-    const response = await fetch(
-      twilioAccountUrl(accountSid) + "/Messages.json",
-      {
-        method: "POST",
-        headers: {
-          Authorization: twilioAuthorization(accountSid, authToken),
-          "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body: new URLSearchParams({ From: from, To: to, Body: messages[kind] }),
-        redirect: "manual",
-        signal: AbortSignal.timeout(4000)
-      }
-    );
-    if (!response.ok) {
-      console.warn("Owner SMS rejected", {
-        kind,
-        status: response.status,
-        twilioCode: await twilioErrorCode(response)
-      });
-    }
-  } catch {
-    console.warn("Owner SMS request failed", { kind });
-  }
+export async function sendOwnerSms(_env, _kind) {
+  // Owner policy: automated SMS disabled, regardless of configured credentials.
+  return;
 }
