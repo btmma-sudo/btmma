@@ -9,6 +9,8 @@ const dateLabel = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC", weekday: "short", month: "short", day: "numeric"
 });
 
+const holidayClosures = new Set(["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-31"]);
+
 export function upcomingTrialClasses(now = new Date()) {
   const [date, time] = studioTime.format(now).split(" ");
   const programs = ["Kenpo Karate", "Muay Thai", "Wing Chun"];
@@ -16,6 +18,7 @@ export function upcomingTrialClasses(now = new Date()) {
     const day = new Date(date + "T00:00:00Z");
     day.setUTCDate(day.getUTCDate() + offset);
     const isoDate = day.toISOString().slice(0, 10);
+    if (holidayClosures.has(isoDate)) return [];
     const schedule = weeklySchedule[(day.getUTCDay() + 6) % 7];
     return schedule.slots.flatMap(slot => {
       const group = slot.cls.startsWith("Jr. ") ? "kids" : "teens-adults";
@@ -40,6 +43,7 @@ export function trialClassGroup(dob: string, classDate: string) {
 
 export function trialClassEligible(dob: string, slot: { id: string; group: string }) {
   const classDate = slot.id.slice(0, 10);
+  if (holidayClosures.has(classDate)) return false;
   const age = Number(classDate.slice(0, 4)) - Number(dob.slice(0, 4)) - Number(classDate.slice(5) < dob.slice(5));
   if (!Number.isInteger(age) || age < 4 || age > 110 || slot.group !== trialClassGroup(dob, classDate)) return false;
   const time = slot.id.slice(11, 16);
