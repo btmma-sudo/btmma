@@ -11,8 +11,8 @@ export class BTInquiryReview extends WorkerEntrypoint {
       const ids = ['fldYCmlwzsrWKX0NJ','fld4n3GZrViM4x8NQ','fld7FFVyve0tVxyiG','fld9blXot7T8TMtFu','fldSsUxNCyFjeWBPG'];
       for (const name of ["Inquiry email permission","Inquiry contact gate","Do Not Contact","Inquiry permission evidence","Email"]) url.searchParams.append('fields[]', name);
       url.searchParams.set('returnFieldsByFieldId','true');
-      const r = await fetch(url,{method:'GET',headers:{Authorization:'Bearer '+token},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(7000)});
-      if (r.status === 403 || r.status === 401) throw new Error('Access denied');
+      const r = await fetch(url.toString(),{method:'GET',headers:{Authorization:'Bearer '+token},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(7000)});
+      if ([401,403,422,429].includes(r.status)) return {blocked:r.status};
       if (r.status !== 200) return null;
       const page = await r.json();
       if ('offset' in page || !Array.isArray(page.records) || page.records.length>100) return null;
@@ -24,6 +24,6 @@ export class BTInquiryReview extends WorkerEntrypoint {
           typeof f[ids[3]]==='string' && f[ids[3]].trim() && typeof f[ids[4]]==='string' && f[ids[4]].trim()) review++;
       }
       return {total:page.records.length,suppressed,review};
-    } catch { throw new Error('Reader unavailable'); }
+    } catch { return {blocked:0}; }
   }
 }
