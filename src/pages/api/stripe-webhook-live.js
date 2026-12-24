@@ -1,5 +1,3 @@
-import { sendTrialConfirmation } from "../../lib/trial-confirmation.js";
-import { sendOwnerSms } from "../../lib/owner-sms.js";
 import { PNO_SOURCE, reconcilePnoPayment } from "../../lib/parents-night-out.js";
 import { SEMINAR_SOURCE, reconcileSeminarPayment } from "../../lib/seminar-payment-reconciliation.js";
 import { FLAME_SOURCE, reconcileFlamePayment } from "../../lib/build-a-flame.js";
@@ -144,19 +142,18 @@ export async function POST({ request, locals }) {
   const session = await stripeResponse.json();
   if (session.livemode !== true || session.mode !== "payment" ||
       session.currency !== "usd" || session.amount_total !== 2900 ||
+      session.id !== sessionId || session.metadata?.btmma_source !== "btmma_29_trial_live_v1" ||
       session.client_reference_id !== row.id) return reply("Session mismatch", 503);
   if (event.type === "checkout.session.async_payment_failed") {
     // Do not release the reservation automatically; staff must reconcile failed/late payments.
     await env.LIVE_TRIAL_DB.prepare("UPDATE trial_registrations SET state = 'manual_review', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND state != 'paid'").bind(row.id).run();
   } else {
     if (session.payment_status !== "paid") return reply("Awaiting payment", 503);
-    let registrationEmail;
     if (row.state !== "paid") {
       const url = "https://api.airtable.com/v0/" + encodeURIComponent(env.AIRTABLE_BASE_ID) + "/tblZCXEuRKXiPZlc7/" + encodeURIComponent(row.airtable_record_id);
       const current = await fetch(url, { headers: { Authorization: "Bearer " + env.AIRTABLE_API_TOKEN } });
       if (!current.ok) return reply("Airtable verification unavailable", 503);
       const student = await current.json();
-      registrationEmail = student.fields?.Email;
       // Resolve canonical Airtable field IDs instead of relying on visible labels.
       // The existing checkbox may be spelled "Trial" or "Trail" in the base.
       const schemaResponse = await fetch(
@@ -182,48 +179,35 @@ export async function POST({ request, locals }) {
         });
         return reply("Airtable payment fields require review", 503);
       }
-      if (student.fields?.[trialField.name] && student.fields?.[paymentField.name] !== "Paid")
+      const f = student.fields;
+      if (student.id !== row.airtable_record_id || !f || !f["Student Name"] || !f["Student Date of Birth"] ||
+          row.state !== "checkout_open" || /Cash App direct payment selected:|Zelle direct /.test(String(f["Additional Notes"] || "")))
         return reply("Student requires manual review", 503);
-      const updated = await fetch(url, {
-        method: "PATCH",
-        headers: { Authorization: "Bearer " + env.AIRTABLE_API_TOKEN, "Content-Type": "application/json" },
-        body: JSON.stringify({ fields: { [trialField.id]: true, [paymentField.id]: "Paid", ...(checkoutSessionField ? { [checkoutSessionField.id]: sessionId } : {}) }, typecast: false })
-      });
-      if (!updated.ok) {
-        let airtableError = {};
-        try { airtableError = await updated.json(); } catch {}
-        const type = airtableError?.error?.type;
-        const detail = airtableError?.error?.message;
-        console.error("Airtable payment update rejected", {
-          status: updated.status,
-          type: typeof type === "string" ? type.slice(0, 100) : "unknown",
-          detail: typeof detail === "string" ? detail.slice(0, 300) : "unavailable"
+      const previous = checkoutSessionField && f[checkoutSessionField.name];
+      const reconciled = previous === sessionId && f[trialField.name] === true && f[paymentField.name] === "Paid";
+      if (!reconciled && ((previous && previous !== sessionId) || f[trialField.name] ||
+          (f[paymentField.name] && f[paymentField.name] !== "Unpaid")))
+        return reply("Payment record requires manual review", 503);
+      if (!reconciled) {
+        const updated = await fetch(url, {
+          method: "PATCH",
+          headers: { Authorization: "Bearer " + env.AIRTABLE_API_TOKEN, "Content-Type": "application/json" },
+          body: JSON.stringify({ fields: { [trialField.id]: true, [paymentField.id]: "Paid", ...(checkoutSessionField ? { [checkoutSessionField.id]: sessionId } : {}) }, typecast: false })
         });
-        return reply("Airtable update rejected: HTTP " + updated.status + "; type=" + (typeof type === "string" ? type.slice(0, 80) : "unknown") + "; field=" + (typeof detail === "string" ? detail.match(/(?:field|column)\s+[\x27\x22]?([\w $-]{1,60})/i)?.[1] || "not specified" : "unknown"), 503);
+        if (!updated.ok) return reply("Payment reconciliation pending", 503);
+        const saved = await updated.json();
+        if (saved.id !== student.id || saved.fields?.[paymentField.name] !== "Paid" ||
+            saved.fields?.[trialField.name] !== true || (checkoutSessionField && saved.fields?.[checkoutSessionField.name] !== sessionId))
+          return reply("Payment verification pending", 503);
       }
-      // Only the request that transitions this registration to paid sends the text.
-      const paidUpdate = await env.LIVE_TRIAL_DB.prepare("UPDATE trial_registrations SET state = 'paid', stripe_payment_intent_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND stripe_session_id = ? AND state != 'paid'")
+      // Record payment once without sending a notification.
+      const paidUpdate = await env.LIVE_TRIAL_DB.prepare("UPDATE trial_registrations SET state = 'paid', stripe_payment_intent_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND stripe_session_id = ? AND state = 'checkout_open'")
         .bind(typeof session.payment_intent === "string" ? session.payment_intent : null, row.id, sessionId).run();
       if (paidUpdate.meta?.changes !== 1) return reply("Payment reconciliation pending", 503);
-      await sendOwnerSms(env, "trialPaid");
     }
-    if (env.RESEND_API_KEY) {
-      // Use the registration contact even when a different person paid for the student.
-      if (!registrationEmail) {
-        const lead = await fetch("https://api.airtable.com/v0/" + encodeURIComponent(env.AIRTABLE_BASE_ID) +
-          "/tblZCXEuRKXiPZlc7/" + encodeURIComponent(row.airtable_record_id), {
-          headers: { Authorization: "Bearer " + env.AIRTABLE_API_TOKEN }
-        });
-        if (!lead.ok) return reply("Trial confirmation email pending", 503);
-        registrationEmail = (await lead.json()).fields?.Email;
-      }
-      if (registrationEmail && !await sendTrialConfirmation(env, {
-        recordId: row.airtable_record_id,
-        email: registrationEmail,
-        paid: true,
-        issuedAt: Number(session.created) * 1000
-      })) return reply("Trial confirmation email pending", 503);
-    }
+    // Keep verified paid-trial fulfillment independent of delivery.
+    // The paid Airtable record supports separate David approval and Brevo-only follow-up.
+    // Never send automatically or make Stripe retry because a message needs review.
   }
   await env.LIVE_TRIAL_DB.prepare("INSERT OR IGNORE INTO stripe_webhook_events (event_id, event_type) VALUES (?, ?)")
     .bind(event.id, event.type).run();

@@ -1,3 +1,4 @@
+import { unpaidTrialContact } from "../../lib/trial-payment-guard.js";
 // Isolated LIVE Stripe Checkout. Disabled until the complete live registration
 // reservation, verification and fulfillment workflows are ready.
 export const prerender = false;
@@ -21,8 +22,8 @@ export async function POST({ request, locals }) {
   try { input = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
   const grant = input?.grant;
   if (typeof grant !== "string" || grant.length > 500) return json({ error: "Registration approval required." }, 403);
-  const [recordId, expiry, mac] = grant.split(".");
-  if (!/^rec[A-Za-z0-9]+$/.test(recordId || "") || !/^\d{13}$/.test(expiry || "") ||
+  const [recordId, expiry, mac, extra] = grant.split(".");
+  if (extra !== undefined || !/^rec[A-Za-z0-9]+$/.test(recordId || "") || !/^\d{13}$/.test(expiry || "") ||
       !/^[a-f0-9]{64}$/.test(mac || "") || Number(expiry) < Date.now() ||
       Number(expiry) > Date.now() + 16 * 60 * 1000) return json({ error: "Registration approval expired." }, 403);
   const expected = await sign(env.STRIPE_LIVE_WEBHOOK_SECRET, recordId + "." + expiry);
@@ -31,13 +32,15 @@ export async function POST({ request, locals }) {
     .bind(recordId).first();
   if (!row || !["reserved", "checkout_open"].includes(row.state))
     return json({ error: "Student registration requires review." }, 409);
+  const verifiedContact = await unpaidTrialContact(env,recordId);
+  if (!verifiedContact) return json({ error: "Contact the studio to verify this registration before paying." }, 409);
   if (row.stripe_session_id) {
     const verified = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(row.stripe_session_id), {
       headers: { Authorization: "Bearer " + env.STRIPE_LIVE_SECRET_KEY }
     });
     if (!verified.ok) return json({ error: "Could not verify existing checkout." }, 503);
     const session = await verified.json();
-    if (session.livemode === true && session.mode === "payment" && session.currency === "usd" && session.amount_total === 2900 && session.client_reference_id === row.id && session.status === "open" && session.payment_status !== "paid" && session.url)
+    if (session.id === row.stripe_session_id && session.metadata?.btmma_source === "btmma_29_trial_live_v1" && session.livemode === true && session.mode === "payment" && session.currency === "usd" && session.amount_total === 2900 && session.client_reference_id === row.id && session.status === "open" && session.payment_status !== "paid" && session.url)
       return json({ url: session.url });
     return json({ error: "Existing checkout requires review." }, 409);
   }
@@ -61,22 +64,10 @@ export async function POST({ request, locals }) {
     success_url: origin + "/29-trial/?checkout=success&session_id={CHECKOUT_SESSION_ID}",
     cancel_url: origin + "/29-trial/?checkout=cancelled"
   });
-  // Pre-fill email from the approved student record to avoid entering it twice.
-  if (env.AIRTABLE_API_TOKEN && env.AIRTABLE_BASE_ID) {
-    try {
-      const contactResponse = await fetch(
-        "https://api.airtable.com/v0/" + encodeURIComponent(env.AIRTABLE_BASE_ID) +
-        "/tblZCXEuRKXiPZlc7/" + encodeURIComponent(recordId),
-        { headers: { Authorization: "Bearer " + env.AIRTABLE_API_TOKEN } }
-      );
-      if (contactResponse.ok) {
-        const studentRecord = await contactResponse.json();
-        const email = studentRecord?.fields?.Email;
-        if (typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254)
-          params.set("customer_email", email);
-      }
-    } catch { /* Stripe collects an email when auto-fill is unavailable. */ }
-  }
+  // Reuse the same checked CRM record, without a second lookup.
+  const email = verifiedContact.Email;
+  if (typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254)
+    params.set("customer_email", email);
   let result;
   try {
     result = await fetch("https://api.stripe.com/v1/checkout/sessions", {

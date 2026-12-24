@@ -1,4 +1,3 @@
-import { sendTrialConfirmation } from "../../lib/trial-confirmation.js";
 // Dedicated $29 trial Zelle option; no changes to Stripe or Cash App paths.
 // Zelle sends to Coach David's enrolled mobile: 410-218-0894.
 // Selecting this option NEVER means that a payment was received or a trial was paid.
@@ -35,7 +34,7 @@ async function getAirtableRecord(env, recordId) {
   const response = await fetch(url, { headers, cache: "no-store" });
   if (!response.ok) return null;
   const record = await response.json();
-  return { url, headers, record };
+  return record.id === recordId ? { url, headers, record } : null;
 }
 
 async function notePending(env, existingRecord) {
@@ -73,7 +72,7 @@ export async function POST({ request, locals }) {
   const row = await env.LIVE_TRIAL_DB.prepare(
     "SELECT id, state, stripe_session_id FROM trial_registrations WHERE airtable_record_id = ?"
   ).bind(recordId).first();
-  if (!row || row.stripe_session_id || !["reserved", "manual_review"].includes(row.state))
+  if (!row || row.stripe_session_id || row.state !== "reserved")
     return json({ error: "This registration already has a payment method or needs staff review. Please contact Coach David." }, 409);
 
   let record;
@@ -81,10 +80,10 @@ export async function POST({ request, locals }) {
   if (!record) return json({ error: "Could not verify this registration in Airtable. No payment method was selected." }, 503);
   const fields = record.record.fields || {};
   const notes = typeof fields["Additional Notes"] === "string" ? fields["Additional Notes"] : "";
-  const alreadyZelle = notes.includes(NOTE);
+
   if (notes.includes("Cash App direct payment selected:") ||
-      row.state === "manual_review" && !alreadyZelle ||
-      fields["Payment Status"] === "Paid" || fields["$29 Trail Used"] === true)
+      notes.includes(NOTE) || !fields["Student Name"] || !fields["Student Date of Birth"] ||
+      (fields["Payment Status"] && fields["Payment Status"] !== "Unpaid") || fields["$29 Trail Used"] === true || fields["$29 Trial Used"] === true)
     return json({ error: "This registration is already being handled. Contact Coach David before sending payment." }, 409);
 
   // Atomic claim: never offer Zelle instructions after Stripe checkout has started.
@@ -102,9 +101,8 @@ export async function POST({ request, locals }) {
   } catch {
     return json({ error: "Zelle selection could not be recorded. Do not send money yet; contact Coach David." }, 503);
   }
-  const confirmationEmailSent = await sendTrialConfirmation(env, {
-    recordId, email: fields.Email, paid: false, issuedAt: Date.parse(record.record.createdTime)
-  });
+  // Delivery is held for David’s separate approval using Brevo only.
+  const confirmationEmailSent = false;
   return json({
     success: true,
     confirmationEmailSent,

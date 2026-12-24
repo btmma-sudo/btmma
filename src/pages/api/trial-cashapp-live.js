@@ -1,4 +1,4 @@
-import { sendTrialConfirmation } from "../../lib/trial-confirmation.js";
+import { unpaidTrialContact } from "../../lib/trial-payment-guard.js";
 // Direct Cash App is separate from Stripe. Selecting it requests manual
 // payment verification; it must NEVER mark a trial paid automatically.
 export const prerender = false;
@@ -10,9 +10,9 @@ const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).joi
 
 async function validGrant(secret, grant) {
   if (typeof grant !== "string" || grant.length > 500) return null;
-  const [recordId, expiry, mac] = grant.split(".");
+  const [recordId, expiry, mac, extra] = grant.split(".");
   const now = Date.now();
-  if (!/^rec[A-Za-z0-9]+$/.test(recordId || "") ||
+  if (extra !== undefined || !/^rec[A-Za-z0-9]+$/.test(recordId || "") ||
       !/^\d{13}$/.test(expiry || "") || !/^[a-f0-9]{64}$/.test(mac || "") ||
       Number(expiry) < now || Number(expiry) > now + 16 * 60 * 1000) return null;
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), {
@@ -37,7 +37,7 @@ async function notePendingPayment(env, recordId) {
   const existing = typeof data.fields?.["Additional Notes"] === "string"
     ? data.fields["Additional Notes"] : "";
   const flag = "Cash App direct payment selected: $29 to $BTMMA. PENDING verification in Cash App. Do not mark Paid until personally verified.";
-  if (existing.includes(flag)) return data;
+  if (existing.includes(flag) || existing.includes("Zelle direct") || data.id !== recordId || (data.fields?.["Payment Status"] && data.fields["Payment Status"] !== "Unpaid") || data.fields?.["$29 Trail Used"] || data.fields?.["$29 Trial Used"]) return null;
   const response = await fetch(url, {
     method: "PATCH",
     headers: { ...headers, "Content-Type": "application/json" },
@@ -60,9 +60,11 @@ export async function POST({ request, locals }) {
     "SELECT id, state, stripe_session_id FROM trial_registrations WHERE airtable_record_id = ?"
   ).bind(recordId).first();
   if (!row || row.stripe_session_id ||
-      !["reserved", "manual_review"].includes(row.state))
+      row.state !== "reserved")
     return json({ error: "This registration already has a payment method selected. Please contact the studio." }, 409);
 
+  const verified = await unpaidTrialContact(env,recordId);
+  if (!verified) return json({ error: "Please contact the studio to verify this registration before paying." }, 409);
   // The conditional update prevents choosing Cash App after Stripe checkout starts.
   if (row.state === "reserved") {
     const updated = await env.LIVE_TRIAL_DB.prepare(
@@ -71,16 +73,13 @@ export async function POST({ request, locals }) {
     if (updated.meta?.changes !== 1)
       return json({ error: "Payment selection needs review. Please contact the studio." }, 409);
   }
-  let confirmationEmailSent = false;
+  // Delivery is held for David’s separate approval using Brevo only.
+  const confirmationEmailSent = false;
   try {
     const lead = await notePendingPayment(env, recordId);
-    if (!lead)
-      console.warn("Cash App manual verification note needs follow-up");
-    else confirmationEmailSent = await sendTrialConfirmation(env, {
-      recordId, email: lead.fields?.Email, paid: false, issuedAt: Date.parse(lead.createdTime)
-    });
+    if (!lead) throw new Error("Review pending");
   } catch {
-    console.warn("Cash App manual verification note could not be saved");
+    return json({ error: "Payment selection needs review. Please do not send money." }, 503);
   }
 
   // Selecting Cash App is not evidence that the customer has sent payment.

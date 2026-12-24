@@ -3,7 +3,6 @@ export const prerender = false;
 import type { APIRoute } from "astro";
 import { studentAgeGroups } from "../lib/class-help";
 import { weeklySchedule } from "../data/schedule";
-import { sendInquiryAcknowledgement } from "../lib/inquiry-acknowledgement.js";
 
 const transferSources = ["/kids-martial-arts/#transfer-inquiry", "/teens-adults-martial-arts/#transfer-inquiry"];
 const trialClassHelpSource = "/29-trial/#help-find-a-class";
@@ -242,22 +241,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
   }
 
-  // Follow up with an acknowledgment only for an actual saved, valid email.
-  // Provider failures never erase an accepted lead or claim an email was sent.
-  const emailAccepted = email ? await sendInquiryAcknowledgement(env, { email, recordId: savedRecordId }) : false;
-  if (emailAccepted) {
-    try {
-      const updated = await fetch(
-        "https://api.airtable.com/v0/" + encodeURIComponent(String(env.AIRTABLE_BASE_ID)) +
-          "/" + LEADS_TABLE + "/" + encodeURIComponent(savedRecordId),
-        {
-          method: "PATCH",
-          headers: { Authorization: "Bearer " + env.AIRTABLE_API_TOKEN, "Content-Type": "application/json" },
-          body: JSON.stringify({ fields: { [FIELDS.welcomeEmailSent]: true }, typecast: false })
-        }
-      );
-      if (!updated.ok) console.warn("Inquiry email accepted but CRM sent marker was not updated", { status: updated.status });
-    } catch { console.warn("Inquiry sent marker unavailable"); }
-  }
+  // David reviews exact outgoing messages separately through the authorized Brevo workflow.
+  // A saved lead stays available for review. Do not send automatically or mark a message sent.
   return json({ success: true }, 200);
 };

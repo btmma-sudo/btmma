@@ -65,7 +65,7 @@ export async function POST({ request, locals }) {
   const classOption = typeof preferredClass === "string"
     ? upcomingTrialClasses(today).find(slot => slot.id === preferredClass)
     : null;
-  if (preferredClass !== undefined && (!classOption || !calendarDateValid ||
+  if ((env.TRIAL_REGISTRATION_CONTEXT === "live" || preferredClass !== undefined) && (!classOption || !calendarDateValid ||
       !trialClassEligible(studentDob, classOption))) {
     return json({ success: false, error: "Please choose an upcoming class for the student's age group." }, 400);
   }
@@ -240,12 +240,12 @@ export async function POST({ request, locals }) {
       for (const record of page.records || []) {
         const fields = record.fields || {};
         // Existing records without a Student Name cannot safely be cleared automatically.
-        if (!fields["Student Name"] && (fields[trialUsedFieldName] || fields["Payment Status"] === "Paid")) {
+        if (!fields["Student Name"] && (fields[trialUsedFieldName] || (fields["Payment Status"] && fields["Payment Status"] !== "Unpaid"))) {
           return json({ success: true, eligible: false, message: "Please contact the studio so we can verify this student's trial eligibility." });
         }
         if (normalize(fields["Student Name"]) === normalize(studentName) &&
             (sameDob(fields, studentDob) || !fields["Student Date of Birth"]) &&
-            (fields[trialUsedFieldName] || fields["Payment Status"] === "Paid")) {
+            (fields[trialUsedFieldName] || (fields["Payment Status"] && fields["Payment Status"] !== "Unpaid"))) {
           return json({ success: true, eligible: false, message: "Please contact the studio about this student's trial eligibility." });
         }
       }
@@ -283,7 +283,7 @@ export async function POST({ request, locals }) {
         const fields = record.fields || {};
         if (normalize(fields["Student Name"]) === normalize(studentName) &&
             (sameDob(fields, studentDob) || !fields["Student Date of Birth"]) &&
-            (fields[trialUsedFieldName] || fields["Payment Status"] === "Paid")) {
+            (fields[trialUsedFieldName] || (fields["Payment Status"] && fields["Payment Status"] !== "Unpaid"))) {
           return json({
             success: true,
             eligible: false,
@@ -320,7 +320,7 @@ export async function POST({ request, locals }) {
         if (normalize(fields["Student Name"]) === normalize(studentName) &&
             normalize(fields["Email"]) === contactEmail &&
             sameDob(fields, studentDob) &&
-            !fields[trialUsedFieldName] && fields["Payment Status"] !== "Paid") {
+            !fields[trialUsedFieldName] && (!fields["Payment Status"] || fields["Payment Status"] === "Unpaid")) {
           if (!await reserveStudent(env.TRIAL_DB, record.id, reservationStudentKey || record.id)) return json({ success: true, eligible: false, message: "Please contact the studio to verify this registration." });
           if (classOption && env.TRIAL_REGISTRATION_CONTEXT === "live") {
             const notes = String(fields["Additional Notes"] || "")
@@ -331,7 +331,10 @@ export async function POST({ request, locals }) {
               {
                 method: "PATCH",
                 headers: { Authorization: "Bearer " + env.AIRTABLE_API_TOKEN, "Content-Type": "application/json" },
-                body: JSON.stringify({ fields: { "Additional Notes": [
+                body: JSON.stringify({ fields: {
+                  ...Object.fromEntries(liveLeadFields.filter(f => f.type === "singleLineText" &&
+                    f.name.trim().toLowerCase() === "program of interest" && !fields[f.name]).map(f => [f.id, programInterest])),
+                  "Additional Notes": [
                   trialRequestNote(programInterest, classOption), ...notes
                 ].join("\n") }, typecast: false })
               }
@@ -342,7 +345,7 @@ export async function POST({ request, locals }) {
             checkoutGrant: await checkoutGrant(env.STRIPE_WEBHOOK_SECRET, record.id),
             questionnaireAccess: env.TRIAL_REGISTRATION_CONTEXT === "live" ? await questionnaireAccessToken(env.STRIPE_WEBHOOK_SECRET, record.id) : null,
             success: true, eligible: true, registrationSaved: true,
-            message: "Your student registration is already on file. Online payment is not available yet. Please contact the studio to finish enrollment."
+            message: env.TRIAL_REGISTRATION_CONTEXT === "live" ? "Your registration is on file. Your class still needs confirmation." : "Your student registration is already on file. Online payment is not available yet. Please contact the studio to finish enrollment."
           });
         }
       }
@@ -394,8 +397,8 @@ export async function POST({ request, locals }) {
         fields[guardianField.id] = guardianName.trim();
       }
       const programField = byName("program of interest");
-      if (programField?.type === "singleSelect" &&
-          programField.options?.choices?.some(choice => choice.name === programInterest)) {
+      if (programField?.type === "singleLineText" || (programField?.type === "singleSelect" &&
+          programField.options?.choices?.some(choice => choice.name === programInterest))) {
         fields[programField.id] = programInterest;
       }
     }
@@ -421,7 +424,7 @@ export async function POST({ request, locals }) {
       checkoutGrant: await checkoutGrant(env.STRIPE_WEBHOOK_SECRET, saved.id),
       questionnaireAccess: env.TRIAL_REGISTRATION_CONTEXT === "live" ? await questionnaireAccessToken(env.STRIPE_WEBHOOK_SECRET, saved.id) : null,
       success: true, eligible: true, registrationSaved: true,
-      message: "Student registration received! Online payment is not available yet. Please contact the studio to complete the $29 offer."
+      message: env.TRIAL_REGISTRATION_CONTEXT === "live" ? "Registration received. Your preferred class still needs confirmation." : "Student registration received! Online payment is not available yet. Please contact the studio to complete the $29 offer."
     });
   } catch (error) {
     console.error("Trial registration save unavailable", { reason: error instanceof Error ? error.message.slice(0, 60) : "unknown" });
