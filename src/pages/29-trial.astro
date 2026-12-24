@@ -1,8 +1,23 @@
 ---
-import trialCopy from "../data/creator-trial.json";
+export const prerender = false;
+import originalTrial from "../data/creator-trial.json";
 import LeadForm from "../components/LeadForm.astro";
 import { kidsStartingAge } from "../data/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
+let trialCopy=originalTrial;
+Astro.response.headers.set("Cache-Control","private, no-store");
+try {
+  const reader=(Astro.locals as any).runtime?.env?.BT_PUBLIC_TRIAL;
+  if(reader){
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const copy=await Promise.race([reader.readTrialCopy(),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1200)})]);
+      if(copy && ["title","intro","start","help"].every(k=>typeof copy[k]==="string" && copy[k].trim() && copy[k].length<=360)){
+        trialCopy={...originalTrial,title:copy.title,intro:copy.intro,start:copy.start,help:copy.help};
+      }
+    } finally {clearTimeout(timer)}
+  }
+} catch {console.warn("Using bundled trial text.")}
 ---
 <BaseLayout
   title="$29 Martial Arts Trial in Owings Mills, MD | Burning Tree MMA"
