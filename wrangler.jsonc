@@ -5,7 +5,7 @@
     "nodejs_compat"
   ],
   "services": [{ "binding": "BT_PUBLIC_TRIAL", "service": "flamepoint-gym-growth-edge-pilot", "entrypoint": "BurningTreeTrialReader" }],
-  "main": "./dist/_worker.js/index.js",
+  "main": "./site-entry.mjs",
   "observability": {
     "logs": {
       "enabled": true,
