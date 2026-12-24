@@ -11,7 +11,7 @@ export class BTInquiryReview extends WorkerEntrypoint {
       const ids = ['fldYCmlwzsrWKX0NJ','fld4n3GZrViM4x8NQ','fld7FFVyve0tVxyiG','fld9blXot7T8TMtFu','fldSsUxNCyFjeWBPG'];
       for (const name of ["Inquiry email permission","Inquiry contact gate","Do Not Contact","Inquiry permission evidence","Email"]) url.searchParams.append('fields[]', name);
       url.searchParams.set('returnFieldsByFieldId','true');
-      const r = await fetch(url.toString(),{method:'GET',headers:{Authorization:'Bearer '+token},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(7000)});
+      const r = await fetch(url.toString(),{method:'GET',headers:{Authorization:'Bearer '+token,'Cache-Control':'no-store'},redirect:'manual',cf:{cacheTtl:0}});
       if ([401,403,422,429].includes(r.status)) return {blocked:r.status};
       if (r.status !== 200) return null;
       const page = await r.json();
