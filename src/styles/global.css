@@ -167,6 +167,7 @@ button {
 
 .brand {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 0;
   padding: 0.35rem 0;
@@ -175,6 +176,9 @@ button {
 .brand-logo {
   height: 6rem;
   width: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+  object-position: left center;
   display: block;
 }
 
