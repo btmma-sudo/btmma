@@ -15,11 +15,12 @@ globalThis.fetch=async(url,options)=>{
   assert.equal(url,"https://challenges.cloudflare.com/turnstile/v0/siteverify");
   assert.equal(options.method,"POST");
   assert.equal(options.headers["content-type"],"application/json");
-  assert.equal(options.redirect,"error");
+  assert.equal(options.redirect,"manual");
   const payload=JSON.parse(options.body);
   assert.equal(payload.secret,"test-only");assert.equal(payload.response,"fixture");
   assert.ok(payload.idempotency_key);assert.equal("remoteip" in payload,false);
   requests.push(payload);
+  if(verifyMode==="redirect")return new Response(null,{status:302,headers:{location:"https://example.invalid"}});
   if(verifyMode==="unavailable")return new Response("",{status:503});
   if(verifyMode==="transient"&&requests.length===1)throw new Error("temporary test exception");
   return Response.json(verification);
@@ -38,6 +39,8 @@ test("consent only; guard checks and no external messaging",async()=>{
     verification={...verification,action:"fp_consent",hostname:"wrong.invalid"};assert.equal((await invoke(request())).status,400);
     assert.equal(writes.length,0);
     verification={...verification,hostname:"burningtreemma.com"};
+    verifyMode="redirect";requests=[];
+    assert.equal((await invoke(request())).status,503);assert.equal(writes.length,0);assert.equal(requests.length,1);
     verifyMode="unavailable";requests=[];
     const outage=await invoke(request());assert.equal(outage.status,503);assert.equal(writes.length,0);assert.equal(requests.length,2);assert.deepEqual(requests[0],requests[1]);
     verifyMode="transient";requests=[];

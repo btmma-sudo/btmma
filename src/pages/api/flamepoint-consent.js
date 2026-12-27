@@ -37,10 +37,15 @@ async function verifyTurnstile(secret, token) {
         method: "POST",
         headers: { "content-type": "application/json", "accept": "application/json" },
         body: payload,
-        redirect: "error",
+        // Manual mode is supported on the existing compatibility date; never follow redirects.
+        redirect: "manual",
         ...(typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(8000) } : {}),
       });
       stage = "http";
+      if (response.redirected || (response.status >= 300 && response.status < 400)) {
+        console.warn("FP_CONSENT_SITEVERIFY", { attempt: attempt + 1, stage: "redirect_rejected", status: response.status });
+        return null;
+      }
       if (!response.ok) {
         console.warn("FP_CONSENT_SITEVERIFY", { attempt: attempt + 1, stage, status: response.status });
         if (attempt === 0 && (response.status === 429 || response.status >= 500)) continue;
