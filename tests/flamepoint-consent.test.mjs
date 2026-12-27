@@ -7,10 +7,23 @@ const request=(body=good,origin=host)=>new Request(host+"/api/flamepoint-consent
 const writes=[],limits=[];
 let verification={success:true,hostname:"burningtreemma.com",action:"fp_consent"};
 let changes=1,allow=true;
+let verifyMode="normal", requests=[];
 const env={FLAMEPOINT_CONSENT_ENABLED:"true",FLAMEPOINT_CONSENT_TURNSTILE_SECRET:"test-only",SITE_GUIDE_LIMIT:{limit:async({key})=>{limits.push(key);return {success:allow}}},FLAMEPOINT_CONSENT_DB:{prepare(sql){assert.match(sql,/INSERT OR IGNORE INTO flamepoint_marketing_consent/);assert.doesNotMatch(sql,/\bUPDATE\b/i);return {bind(...args){return {run:async()=>{writes.push(args);return {success:true,meta:{changes}}}}}}}}};
 const invoke=(req,e=env)=>POST({request:req,locals:{runtime:{env:e}}});
 const original=globalThis.fetch;
-globalThis.fetch=async(url)=>{assert.equal(url,"https://challenges.cloudflare.com/turnstile/v0/siteverify");return Response.json(verification);};
+globalThis.fetch=async(url,options)=>{
+  assert.equal(url,"https://challenges.cloudflare.com/turnstile/v0/siteverify");
+  assert.equal(options.method,"POST");
+  assert.equal(options.headers["content-type"],"application/json");
+  assert.equal(options.redirect,"error");
+  const payload=JSON.parse(options.body);
+  assert.equal(payload.secret,"test-only");assert.equal(payload.response,"fixture");
+  assert.ok(payload.idempotency_key);assert.equal("remoteip" in payload,false);
+  requests.push(payload);
+  if(verifyMode==="unavailable")return new Response("",{status:503});
+  if(verifyMode==="transient"&&requests.length===1)throw new Error("temporary test exception");
+  return Response.json(verification);
+};
 test("consent only; guard checks and no external messaging",async()=>{
   try{
     assert.equal((await invoke(request(),{})).status,503);
@@ -25,7 +38,11 @@ test("consent only; guard checks and no external messaging",async()=>{
     verification={...verification,action:"fp_consent",hostname:"wrong.invalid"};assert.equal((await invoke(request())).status,400);
     assert.equal(writes.length,0);
     verification={...verification,hostname:"burningtreemma.com"};
+    verifyMode="unavailable";requests=[];
+    const outage=await invoke(request());assert.equal(outage.status,503);assert.equal(writes.length,0);assert.equal(requests.length,2);assert.deepEqual(requests[0],requests[1]);
+    verifyMode="transient";requests=[];
     const answer=await invoke(request());assert.equal(answer.status,201);assert.equal((await answer.json()).recorded,true);
+    assert.equal(requests.length,2);assert.deepEqual(requests[0],requests[1]);verifyMode="normal";
     assert.equal(writes.length,1);assert.deepEqual(writes[0].slice(0,5),["person@example.invalid","Example Business",CONSENT_TEXT,CONSENT_VERSION,host+"/flamepoint/#founders-club"]);
     assert.ok(limits.every(k=>k.startsWith("fp-consent-")));
     changes=0;const duplicate=await invoke(request());assert.equal(duplicate.status,409);assert.equal((await duplicate.json()).recorded,false);

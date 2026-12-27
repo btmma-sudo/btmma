@@ -25,6 +25,44 @@ async function readBounded(request) {
     return JSON.parse(raw + decoder.decode());
   } finally { reader.releaseLock(); }
 }
+
+// Siteverify's idempotency key allows a retry of the same redemption after a transient
+// failure. Never persist, echo, or log visitor tokens, IP addresses, secrets or emails.
+async function verifyTurnstile(secret, token) {
+  const payload = JSON.stringify({ secret, response: token, idempotency_key: crypto.randomUUID() });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let stage = "network";
+    try {
+      const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST",
+        headers: { "content-type": "application/json", "accept": "application/json" },
+        body: payload,
+        redirect: "error",
+        ...(typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(8000) } : {}),
+      });
+      stage = "http";
+      if (!response.ok) {
+        console.warn("FP_CONSENT_SITEVERIFY", { attempt: attempt + 1, stage, status: response.status });
+        if (attempt === 0 && (response.status === 429 || response.status >= 500)) continue;
+        return null;
+      }
+      stage = "parse";
+      const result = await response.json();
+      if (!result || typeof result !== "object") throw new Error("invalid response");
+      if (result.success !== true && Array.isArray(result["error-codes"]) && result["error-codes"].includes("internal-error")) {
+        console.warn("FP_CONSENT_SITEVERIFY", { attempt: attempt + 1, stage: "provider_internal_error" });
+        if (attempt === 0) continue;
+        return null;
+      }
+      return result;
+    } catch {
+      console.warn("FP_CONSENT_SITEVERIFY", { attempt: attempt + 1, stage });
+      if (attempt === 1) return null;
+    }
+  }
+  return null;
+}
+
 export async function POST({ request, locals }) {
   const url = new URL(request.url);
   if (url.protocol !== "https:" || !HOSTS.has(url.hostname) || request.headers.get("origin") !== url.origin) {
@@ -49,18 +87,8 @@ export async function POST({ request, locals }) {
     const total = await env.SITE_GUIDE_LIMIT.limit({ key: "fp-consent-global-v1" });
     if (!local.success || !total.success) return reply(429, "Please wait before trying again.");
     failureCode = "FP04";
-    const verificationBody = new FormData();
-    verificationBody.set("secret", env.FLAMEPOINT_CONSENT_TURNSTILE_SECRET);
-    verificationBody.set("response", token);
-    verificationBody.set("remoteip", ip);
-    const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body: verificationBody,
-      redirect: "error",
-      ...(typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(5000) } : {}),
-    });
-    if (!verification.ok) return unavailable("FP04");
-    const result = await verification.json();
+    const result = await verifyTurnstile(env.FLAMEPOINT_CONSENT_TURNSTILE_SECRET, token);
+    if (!result) return unavailable("FP04");
     if (result.success !== true || result.hostname !== url.hostname || result.action !== "fp_consent") return reply(400, "Complete the security verification and try again.");
     // Atomic bounded insertion preserves earlier evidence and never updates existing prospect rows.
     failureCode = "FP05";
