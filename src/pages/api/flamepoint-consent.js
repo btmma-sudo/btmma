@@ -49,11 +49,15 @@ export async function POST({ request, locals }) {
     const total = await env.SITE_GUIDE_LIMIT.limit({ key: "fp-consent-global-v1" });
     if (!local.success || !total.success) return reply(429, "Please wait before trying again.");
     failureCode = "FP04";
+    const verificationBody = new FormData();
+    verificationBody.set("secret", env.TURNSTILE_SECRET_KEY);
+    verificationBody.set("response", token);
+    verificationBody.set("remoteip", ip);
     const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
-      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
-      signal: AbortSignal.timeout(5000),
+      body: verificationBody,
       redirect: "error",
+      ...(typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(5000) } : {}),
     });
     if (!verification.ok) return unavailable("FP04");
     const result = await verification.json();
