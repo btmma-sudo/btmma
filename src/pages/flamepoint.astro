@@ -87,8 +87,8 @@ const leaders = [
         </div>
         <div class="fp-founders-offer">
           <p class="fp-founders-price"><strong>$499</strong> <span>Founders Club enrollment</span></p>
-          <button class="fp-button fp-founders-button" type="button" disabled>Join the Founders Club — $499</button>
-          <p class="fp-founders-note">Enrollment not open yet. Payment details will be confirmed before launch.</p>
+          <a class="fp-button fp-founders-button" href="https://buy.stripe.com/4gM28raLfaKV7JG1TF73G04">Join the Founders Club — $499</a>
+          <p class="fp-founders-note">One-time $499 enrollment fee. Your discounted monthly subscription is separate. Marketing signup is optional.</p>
           <form id="fp-consent-form" class="fp-consent" method="post" action="/api/flamepoint-consent">
             <h3>Stay informed about FlamePoint</h3>
             <p>Sign up for updates without enrolling or paying.</p>
@@ -213,7 +213,7 @@ const leaders = [
   .fp-founders-price { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 16px; color: #eee0d6; }
   .fp-founders-price strong { font-size: 2.6rem; font-weight: 800; color: #ffac72; line-height: 1; }
   .fp-founders-price span { font-size: .9rem; font-weight: 700; }
-  .fp-founders-button { width: 100%; border: none; font-family: inherit; cursor: not-allowed; opacity: .75; }
+  .fp-founders-button { width: 100%; border: none; font-family: inherit; cursor: pointer; text-decoration: none; text-align: center; box-sizing: border-box; }
   .fp-founders-note { color: #dfcfc4; font-size: .78rem; line-height: 1.5; margin: 12px 0 0; }
   .fp-close { background: #f2ede8; padding: 28px 0; }
   .fp-close-layout { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
