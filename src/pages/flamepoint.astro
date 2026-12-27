@@ -193,8 +193,8 @@ const leaders = [
   })();
 </script>
 <style>
-  #fp-tools { scroll-margin-top: 180px; }
-  @media screen and (max-width: 1024px), screen and (pointer: coarse) {
+  @media screen {
+    :global(body:has(.fp-page) .site-header) { position: relative; }
     :global(body:has(.fp-page) site-guide) {
       position: static;
       justify-items: center;
@@ -253,7 +253,7 @@ const leaders = [
   .fp-leader h3 { font-size: 1.32rem; line-height: 1.2; color: #1b1b1b; margin: 0 0 6px; letter-spacing: -.03em; }
   .fp-leader .fp-role { font-size: .76rem; font-weight: 800; color: #854024; margin: 0 0 9px; line-height: 1.35; }
   .fp-leader p { font-size: .86rem; line-height: 1.5; color: #4b4b4b; margin: 0; }
-  .fp-founders { padding: 42px 0; background: radial-gradient(ellipse at 80% 25%, #44351c 0%, transparent 60%), #0c0b0b; color: #fff; scroll-margin-top: 180px; }
+  .fp-founders { padding: 42px 0; background: radial-gradient(ellipse at 80% 25%, #44351c 0%, transparent 60%), #0c0b0b; color: #fff; }
   .fp-founders-layout { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: clamp(24px, 4vw, 56px); }
   .fp-founders .fp-kicker { color: #ffb481; margin: 0 0 12px; }
   .fp-founders h2 { color: #fff; margin: 0 0 12px; }
@@ -280,7 +280,7 @@ const leaders = [
     .fp-hero h1 { font-size: clamp(2.3rem, 9vw, 3.1rem); }
     .fp-button { width: 100%; }
     .fp-hero-actions { flex-direction: column; align-items: flex-start; gap: 12px; }
-    .fp-founders { padding: 32px 0; scroll-margin-top: 145px; }
+    .fp-founders { padding: 32px 0; }
     .fp-founders-layout { grid-template-columns: 1fr; gap: 20px; }
     .fp-founders-offer { padding: 18px; }
     .fp-tools { padding: 32px 0; }
