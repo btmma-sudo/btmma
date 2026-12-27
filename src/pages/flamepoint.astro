@@ -81,14 +81,52 @@ const leaders = [
     <section class="fp-founders" id="founders-club" aria-labelledby="fp-founders-title">
       <div class="fp-wrap fp-founders-layout">
         <div class="fp-founders-copy">
-          <p class="fp-kicker">FlamePoint Founders Club</p>
-          <h2 id="fp-founders-title">Become a founding member.</h2>
-          <p>We're starting with our first 10 founding members. Enroll in the Founders Club for $499 and receive a discounted monthly rate on the FlamePoint package you choose.</p>
+          <p class="fp-kicker">FlamePoint Founders Club · First 10 members</p>
+          <h2 id="fp-founders-title">Choose your plan. Save $1,200 a year.</h2>
+          <p>Get $100 off every month on any plan. Pay a one-time $499 enrollment fee today. Your separate monthly subscription begins at launch with your authorization.</p>
+        </div>
+        <div class="fp-tiers">
+          <article class="fp-tier">
+            <div class="fp-tier-head"><h3>Essential</h3></div>
+            <p>Manage customers and appointments</p>
+            <p class="fp-rate"><s aria-label="Regular price $299 per month">$299</s> <strong>$199</strong>/month</p>
+            <ul><li>CRM and scheduling</li><li>Payment management</li><li>Basic reports and Funnel Creator</li></ul>
+            <details name="founder-choice">
+              <summary>Select Essential</summary>
+              <p>Selected Essential at $199/month. Pay only the one-time enrollment fee today.</p>
+              <a class="fp-button fp-founders-button" href="https://buy.stripe.com/9B628r5qV5qBfc87dZ73G05" aria-label="Join the Founders Club — $499, Essential">Join the Founders Club — $499</a>
+              <p class="fp-founders-note">Save $100 every month on Essential. Monthly billing begins at launch after you authorize your subscription.</p>
+            </details>
+          </article>
+          <article class="fp-tier fp-recommended">
+            <div class="fp-tier-head"><h3>Professional</h3><span>Recommended</span></div>
+            <p>Grow your customer base</p>
+            <p class="fp-rate"><s aria-label="Regular price $699 per month">$699</s> <strong>$599</strong>/month</p>
+            <ul><li>Everything in Essential</li><li>Ava for marketing and lead generation</li><li>Riley for reception, follow-ups and automation</li></ul>
+            <details name="founder-choice">
+              <summary>Select Professional</summary>
+              <p>Selected Professional at $599/month. Pay only the one-time enrollment fee today.</p>
+              <a class="fp-button fp-founders-button" href="https://buy.stripe.com/3cIeVd9Hb9GRfc89m773G06" aria-label="Join the Founders Club — $499, Professional">Join the Founders Club — $499</a>
+              <p class="fp-founders-note">Save $100 every month on Professional. Monthly billing begins at launch after you authorize your subscription.</p>
+            </details>
+          </article>
+          <article class="fp-tier">
+            <div class="fp-tier-head"><h3>Enterprise</h3></div>
+            <p>Coordinate your whole business</p>
+            <p class="fp-rate"><s aria-label="Regular price $999 per month">$999</s> <strong>$899</strong>/month</p>
+            <ul><li>Everything in Professional</li><li>All five AI leaders with Victoria overseeing the team</li><li>Marcus for operations and Oliver for financial reporting</li></ul>
+            <details name="founder-choice">
+              <summary>Select Enterprise</summary>
+              <p>Selected Enterprise at $899/month. Pay only the one-time enrollment fee today.</p>
+              <a class="fp-button fp-founders-button" href="https://buy.stripe.com/cNi9AT3iN2ep3tqaqb73G07" aria-label="Join the Founders Club — $499, Enterprise">Join the Founders Club — $499</a>
+              <p class="fp-founders-note">Save $100 every month on Enterprise. Monthly billing begins at launch after you authorize your subscription.</p>
+            </details>
+          </article>
         </div>
         <div class="fp-founders-offer">
-          <p class="fp-founders-price"><strong>$499</strong> <span>Founders Club enrollment</span></p>
-          <a class="fp-button fp-founders-button" href="https://buy.stripe.com/4gM28raLfaKV7JG1TF73G04">Join the Founders Club — $499</a>
-          <p class="fp-founders-note">Founders Club members save $100 every month on their chosen FlamePoint plan. The one-time $499 enrollment fee is separate from the monthly subscription. Marketing signup is optional.</p>
+          <p class="fp-founders-note">Stripe will confirm your enrollment and selected plan after payment.</p>
+          <details>
+            <summary>Sign up for updates (optional)</summary>
           <form id="fp-consent-form" class="fp-consent" method="post" action="/api/flamepoint-consent">
             <h3>Stay informed about FlamePoint</h3>
             <p>Sign up for updates without enrolling or paying.</p>
@@ -102,6 +140,7 @@ const leaders = [
             <button class="fp-button fp-consent-submit" type="submit">Sign up for updates</button>
             <p id="fp-consent-status" role="status" aria-live="polite"></p>
           </form>
+          </details>
         </div>
       </div>
     </section>
@@ -204,7 +243,7 @@ const leaders = [
   .fp-leader h3 { font-size: 1.32rem; line-height: 1.2; color: #1b1b1b; margin: 0 0 6px; letter-spacing: -.03em; }
   .fp-leader .fp-role { font-size: .76rem; font-weight: 800; color: #854024; margin: 0 0 9px; line-height: 1.35; }
   .fp-leader p { font-size: .86rem; line-height: 1.5; color: #4b4b4b; margin: 0; }
-  .fp-founders { padding: 42px 0; background: radial-gradient(ellipse at 80% 25%, #54251b 0%, transparent 60%), #161216; color: #fff; scroll-margin-top: 180px; }
+  .fp-founders { padding: 42px 0; background: radial-gradient(ellipse at 80% 25%, #44351c 0%, transparent 60%), #0c0b0b; color: #fff; scroll-margin-top: 180px; }
   .fp-founders-layout { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: clamp(24px, 4vw, 56px); }
   .fp-founders .fp-kicker { color: #ffb481; margin: 0 0 12px; }
   .fp-founders h2 { color: #fff; margin: 0 0 12px; }
@@ -246,4 +285,25 @@ const leaders = [
     .fp-close-layout { align-items: flex-start; flex-direction: column; gap: 12px; }
   }
   @media (max-width: 340px) { .fp-team-grid { grid-template-columns: 1fr; } }
+  .fp-founders .fp-founders-layout { display:grid; grid-template-columns:1fr; gap:24px; }
+  .fp-founders-copy { text-align:center; max-width:780px; margin:auto; }
+  .fp-tiers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:start; }
+  .fp-tier { display:flex; flex-direction:column; background:linear-gradient(150deg,#211f1c,#0c0c0d); border:1px solid #756343; border-radius:16px; padding:clamp(16px,2vw,25px); color:#efeae2; }
+  .fp-recommended { border-color:#f8cd77; box-shadow:0 0 24px #f7b54222; }
+  .fp-tier-head { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; }
+  .fp-tier h3 { color:#fff; font-size:1.28rem; margin:0; }
+  .fp-tier-head span { font-size:.72rem; font-weight:700; color:#ffd682; }
+  .fp-tier p, .fp-tier li { line-height:1.45; margin:8px 0; font-size:.94rem; color:#e3dfd8; }
+  .fp-tier .fp-rate strong { color:#ffda8a; font-size:2.35rem; margin-left:5px; }
+  .fp-tier s { color:#c0b8ac; }
+  .fp-tier ul { padding-left:18px; margin:0 0 14px; }
+  .fp-tier li::marker { color:#ffd987; }
+  .fp-founders summary { cursor:pointer; color:#ffe09d; font-weight:700; padding:12px; text-align:center; }
+  .fp-tier summary { border:1px solid #d1ae68; border-radius:8px; }
+  .fp-tier details[open] summary { background:#fff1cd; color:#291908; }
+  .fp-tier .fp-founders-button { background:linear-gradient(115deg,#ffe4a1,#eab253); padding:14px 8px; font-size:.91rem; }
+  .fp-founders .fp-founders-offer { background:transparent; border:0; padding:0; width:min(100%,520px); margin:auto; }
+  .fp-founders .fp-founders-note { text-align:center; margin:6px 0; font-size:.85rem; }
+  @media(max-width:900px) { .fp-tiers { grid-template-columns:1fr; } .fp-tier li { margin:4px 0; } }
+  @media(min-width:901px) { .fp-tier-head { min-height:50px; } .fp-tier-head + p { min-height:44px; } .fp-tier ul { min-height:164px; } }
 </style>
