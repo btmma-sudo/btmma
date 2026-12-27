@@ -21,7 +21,7 @@ const leaders = [
           <h1 id="fp-title">Run your business.<br /><span>Reclaim your time.</span></h1>
           <p class="fp-lead">FlamePoint brings your CRM, Funnel Creator, Creative Studio and five AI business leaders into one platform, designed to help you manage customers, grow your business and reclaim your time.</p>
           <div class="fp-hero-actions">
-            <a class="fp-button" href="https://myflamepoint.com/" target="_blank" rel="noopener noreferrer">Explore FlamePoint <span aria-hidden="true">↗</span></a>
+            <a class="fp-button" href="#fp-tools">Explore FlamePoint <span aria-hidden="true">↓</span></a>
             <a class="fp-founders-jump" href="#founders-club">Founders Club <span aria-hidden="true">↓</span></a>
           </div>
           <p class="fp-status">Currently in development and pilot testing at Burning Tree.</p>
@@ -32,7 +32,7 @@ const leaders = [
         </div>
       </div>
     </section>
-    <section class="fp-tools" aria-labelledby="fp-tools-title">
+    <section id="fp-tools" class="fp-tools" aria-labelledby="fp-tools-title">
       <div class="fp-wrap">
         <h2 id="fp-tools-title">The tools to run your business.</h2>
         <div class="fp-tools-grid">
@@ -193,6 +193,14 @@ const leaders = [
   })();
 </script>
 <style>
+  #fp-tools { scroll-margin-top: 180px; }
+  @media screen and (max-width: 1024px), screen and (pointer: coarse) {
+    :global(body:has(.fp-page) site-guide) {
+      position: static;
+      justify-items: center;
+      padding: 1rem 0 max(1rem, env(safe-area-inset-bottom));
+    }
+  }
   .fp-consent { display: grid; gap: 10px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #8b5131; }
   .fp-consent h3 { color: #fff; font-size: 1.2rem; margin: 0; letter-spacing: -.025em; }
   .fp-consent p { color: #dfcfc4; font-size: .82rem; line-height: 1.5; margin: 0; }
