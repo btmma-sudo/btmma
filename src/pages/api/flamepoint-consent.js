@@ -8,7 +8,7 @@ const HOSTS = new Set(["burningtreemma.com", "www.burningtreemma.com"]);
 const reply = (status, message, recorded = false) => new Response(JSON.stringify({ recorded, message }), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" }
 });
-const unavailable = () => reply(503, "FlamePoint signup is temporarily unavailable. No permission was recorded.");
+const unavailable = (code = "FP01") => reply(503, `FlamePoint signup is temporarily unavailable. No permission was recorded. (${code})`);
 async function readBounded(request) {
   if (Number(request.headers.get("content-length") || 0) > MAX_BYTES || !request.body) throw new Error("size");
   const reader = request.body.getReader();
@@ -41,27 +41,30 @@ export async function POST({ request, locals }) {
   const token = typeof data.turnstileToken === "string" ? data.turnstileToken : "";
   if (!business || business.length > 120 || /[<>\x00-\x1f\x7f]/.test(business) || email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) || !token || token.length > 2048) return reply(400, "Check the business name, email and security verification.");
   const ip = request.headers.get("CF-Connecting-IP");
-  if (!ip) return unavailable();
+  if (!ip) return unavailable("FP02");
+  let failureCode = "FP03";
   try {
     // Separate keys keep existing school guide rate-limit counters untouched.
     const local = await env.SITE_GUIDE_LIMIT.limit({ key: "fp-consent-ip-v1:" + ip });
     const total = await env.SITE_GUIDE_LIMIT.limit({ key: "fp-consent-global-v1" });
     if (!local.success || !total.success) return reply(429, "Please wait before trying again.");
+    failureCode = "FP04";
     const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
       signal: AbortSignal.timeout(5000),
       redirect: "error",
     });
-    if (!verification.ok) return unavailable();
+    if (!verification.ok) return unavailable("FP04");
     const result = await verification.json();
     if (result.success !== true || result.hostname !== url.hostname || result.action !== "fp_consent") return reply(400, "Complete the security verification and try again.");
     // Atomic bounded insertion preserves earlier evidence and never updates existing prospect rows.
+    failureCode = "FP05";
     const saved = await env.FLAMEPOINT_CONSENT_DB.prepare(
       "INSERT OR IGNORE INTO flamepoint_marketing_consent (email,business,consent_text,consent_version,source,consented_at,mailbox_status,owner_approval,outbound_hold) SELECT ?,?,?,?,?,?,'unverified','not_approved',1 WHERE (SELECT COUNT(*) FROM flamepoint_marketing_consent)<4000"
     ).bind(email,business,CONSENT_TEXT,CONSENT_VERSION,url.origin+"/flamepoint/#founders-club",new Date().toISOString()).run();
-    if (saved?.success !== true) return unavailable();
+    if (saved?.success !== true) return unavailable("FP05");
     if (saved.meta?.changes !== 1) return reply(409,"We could not record a new signup. If you already signed up, no further action is needed.");
     return reply(201, "Signup recorded. No email or payment was sent.", true);
-  } catch { return unavailable(); }
+  } catch { return unavailable(failureCode); }
 }
