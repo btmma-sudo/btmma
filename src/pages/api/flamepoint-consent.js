@@ -32,7 +32,7 @@ export async function POST({ request, locals }) {
   }
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return reply(415, "Invalid signup format.");
   const env = locals?.runtime?.env ?? {};
-  if (env.FLAMEPOINT_CONSENT_ENABLED !== "true" || !env.FLAMEPOINT_CONSENT_DB || !env.SITE_GUIDE_LIMIT || !env.TURNSTILE_SECRET_KEY) return unavailable();
+  if (env.FLAMEPOINT_CONSENT_ENABLED !== "true" || !env.FLAMEPOINT_CONSENT_DB || !env.SITE_GUIDE_LIMIT || !env.FLAMEPOINT_CONSENT_TURNSTILE_SECRET) return unavailable();
   let data;
   try { data = await readBounded(request); } catch { return reply(400, "Invalid signup."); }
   if (!data || typeof data !== "object" || Array.isArray(data) || data.marketingConsent !== true) return reply(400, "Please explicitly choose to receive FlamePoint email updates.");
@@ -50,7 +50,7 @@ export async function POST({ request, locals }) {
     if (!local.success || !total.success) return reply(429, "Please wait before trying again.");
     failureCode = "FP04";
     const verificationBody = new FormData();
-    verificationBody.set("secret", env.TURNSTILE_SECRET_KEY);
+    verificationBody.set("secret", env.FLAMEPOINT_CONSENT_TURNSTILE_SECRET);
     verificationBody.set("response", token);
     verificationBody.set("remoteip", ip);
     const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {

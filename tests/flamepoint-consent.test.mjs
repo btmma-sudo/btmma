@@ -7,7 +7,7 @@ const request=(body=good,origin=host)=>new Request(host+"/api/flamepoint-consent
 const writes=[],limits=[];
 let verification={success:true,hostname:"burningtreemma.com",action:"fp_consent"};
 let changes=1,allow=true;
-const env={FLAMEPOINT_CONSENT_ENABLED:"true",TURNSTILE_SECRET_KEY:"test-only",SITE_GUIDE_LIMIT:{limit:async({key})=>{limits.push(key);return {success:allow}}},FLAMEPOINT_CONSENT_DB:{prepare(sql){assert.match(sql,/INSERT OR IGNORE INTO flamepoint_marketing_consent/);assert.doesNotMatch(sql,/\bUPDATE\b/i);return {bind(...args){return {run:async()=>{writes.push(args);return {success:true,meta:{changes}}}}}}}}};
+const env={FLAMEPOINT_CONSENT_ENABLED:"true",FLAMEPOINT_CONSENT_TURNSTILE_SECRET:"test-only",SITE_GUIDE_LIMIT:{limit:async({key})=>{limits.push(key);return {success:allow}}},FLAMEPOINT_CONSENT_DB:{prepare(sql){assert.match(sql,/INSERT OR IGNORE INTO flamepoint_marketing_consent/);assert.doesNotMatch(sql,/\bUPDATE\b/i);return {bind(...args){return {run:async()=>{writes.push(args);return {success:true,meta:{changes}}}}}}}}};
 const invoke=(req,e=env)=>POST({request:req,locals:{runtime:{env:e}}});
 const original=globalThis.fetch;
 globalThis.fetch=async(url)=>{assert.equal(url,"https://challenges.cloudflare.com/turnstile/v0/siteverify");return Response.json(verification);};
