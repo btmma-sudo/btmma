@@ -48,6 +48,12 @@ function related(rows,q){
  if(all.length!==ids.size||nums.size!==1||all.some(r=>!r.number))throw Error('missing link');
  return all;
 }
+async function phoneLock(phone){
+ if(typeof phone!=='string'||!/^\+1[2-9]\d{2}[2-9]\d{6}$/.test(phone))throw Error('invalid US number');
+ const data=new TextEncoder().encode('burning-tree:callback-phone:v1:'+phone);
+ const bytes=await crypto.subtle.digest('SHA-256',data);
+ return 'phone-v1:'+Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+}
 async function reason(rows,attempted,q){
  const all=related(rows,q);
  if(all.some(r=>attempted.has(r.id)||r.f['Retell Call ID']||r.f['Last Contacted']))return 'attempted';
@@ -56,6 +62,8 @@ async function reason(rows,attempted,q){
  if(!l||!w||!l.links.includes(w.id)||!w.links.includes(l.id)||!/^([2-9]\d{2}){2}\d{4}$/.test(l.number)||
    !l.f.Name||l.f.Name!==w.f['Visitor / Parent Name']||l.f['Lead Source']!==path||w.f['Preferred Contact Method']!=='Phone Call'||
    w.f['Inquiry Status']!=='Follow-Up Needed'||w.f['Inquiry Channel']!=='Website — Help Me Find a Class')return 'conflict';
+ // A phone-only match is a hold, not proof that two people are the same.
+ if(attempted.has(await phoneLock('+1'+l.number)))return 'contactHold';
  const fingerprint=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([l.id,w.id,l.f.Name.trim(),'+1'+l.number])));
  if(q.identity_digest!==Array.from(new Uint8Array(fingerprint),v=>v.toString(16).padStart(2,'0')).join('')||
     q.wording_version!=='bt-class-2026-12-28-v1'||q.wording!==wording||
@@ -98,6 +106,7 @@ export async function callbackReadiness(env){
   const c=controls[0],reserved=attempts.reduce((n,a)=>n+a.reserved_cents,0);
   if(!Number.isSafeInteger(c.cap_cents)||c.cap_cents<0||c.cap_cents>2307||reserved>c.cap_cents||attempts.some(a=>!Number.isSafeInteger(a.reserved_cents)||a.reserved_cents<0||!['manual','reserved','submitted','unknown'].includes(a.dispatch_state))||!Number.isSafeInteger(reserved)||reserved<0)return null;
   const exclusions=['rec2EgYW3pxwaL1V9','recU3G0BtuAzpG2w1','recDjg7cT24HOPI6G'];
+  if(!attempts.some(a=>a.attempt_key==='manual_dec28_2026'&&a.dispatch_state==='manual'&&/^phone-v1:[a-f0-9]{64}$/.test(a.record_id)&&a.reserved_cents===0))return null;
   if(!exclusions.every(id=>attempts.some(a=>a.record_id===id&&a.attempt_key==='manual_dec28_2026'&&a.dispatch_state==='manual')))return null;
   const out={version:1,stopped:c.emergency_stop!==0||c.owner_clearance!==1,cap:c.cap_cents,reserved,
     attempts:new Set(attempts.map(a=>a.attempt_key)).size,requests:requests.length,attempted:0,suppressed:0,conflict:0,revoked:0,contactHold:0,unverified:0,review:0};
