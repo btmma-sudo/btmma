@@ -1,8 +1,10 @@
+import {callbackReadiness} from './riley-readiness.mjs';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 export { default } from './dist/_worker.js/index.js';
 
 // Internal RPC only. Fixed read-only projections for the private owner desk. No outgoing mail.
 export class BTInquiryReview extends WorkerEntrypoint {
+  async rileyCallbackReadiness(){ return callbackReadiness(this.env); }
   async ownerQueue(){
     const {AIRTABLE_API_TOKEN:token,AIRTABLE_BASE_ID:base}=this.env;
     if(!token||base!=='apptGRToJEGKv0NDa')return null;
