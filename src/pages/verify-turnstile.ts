@@ -1,6 +1,7 @@
 export const prerender = false;
 
 import type { APIRoute } from "astro";
+import { callbackVersion, callbackText, callbackChoice } from "../lib/riley-request";
 import { studentAgeGroups } from "../lib/class-help";
 import { weeklySchedule } from "../data/schedule";
 
@@ -78,6 +79,18 @@ export const POST: APIRoute = async ({ request, locals }) => {
   if (womenOnlyProgram || womenOnlyInquiry || /^\/womens-defense(?:\/|#|\?|$)/i.test(source)) {
     return json({ success: false, error: "Women's Self-Defense is handled directly by Coach Dana. No online inquiry or enrollment is available. Call (667) 335-9592." }, 400);
   }
+  // A visitor's request is evidence for review. It never clears a contact hold or triggers a call.
+  const digits = phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  const callbackRequested = form.has("rileyCallback");
+  const site = new URL(request.url);
+  if (callbackRequested && (
+    !isClassHelp || source !== trialClassHelpSource || !name || email || !/^[2-9]\d{2}[2-9]\d{6}$/.test(digits) ||
+    site.protocol !== "https:" || !["burningtreemma.com", "www.burningtreemma.com"].includes(site.hostname) ||
+    request.headers.get("Origin") !== site.origin ||
+    ["fullName","preferredContact","source","inquiryType","rileyCallback"].some(k => form.getAll(k).length !== 1) ||
+    form.get("rileyCallback") !== callbackVersion || String(form.get("preferredContact")).trim() !== phone ||
+    String(form.get("fullName")).trim() !== name
+  )) return json({success:false, error:"For Riley, enter your name and US callback number or leave the optional box unchecked for a human reply."},400);
   const requiresExactAge = isClassHelp && !classHelpSources.includes(source);
   const isTransfer = isClassHelp && transferSources.includes(source);
   const trainingExperience = formText(form, "trainingExperience", 140);
@@ -130,8 +143,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
     });
     if (!response.ok) throw new Error("Turnstile provider unavailable");
-    const verification = await response.json() as { success?: boolean };
-    if (!verification.success) {
+    const verification = await response.json() as { success?: boolean; hostname?: string };
+    if (!verification.success || (callbackRequested && verification.hostname !== site.hostname)) {
       return json({ success: false, error: "Security verification failed. Please refresh and try again." }, 403);
     }
   } catch {
@@ -156,6 +169,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     if (isTransfer) {
       notes.push("Current style or belt rank: " + trainingExperience, "Preferred training day: " + preferredDay);
     }
+    if (callbackRequested) notes.push("Riley AI callback requested. Verify the separate permission record and all contact holds before any call.");
     fields[FIELDS.notes] = notes.join("\n");
   } else {
     if (program) fields[FIELDS.program] = program;
@@ -201,6 +215,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   // retaining the original Leads record as the source for all existing follow-ups.
   // Failure of this secondary write must not turn an accepted lead into a
   // submission error (which could encourage the visitor to submit duplicates).
+  let interestId = "";
   if (isClassHelp) {
     const interestFields: Record<string, string | number | string[]> = {
       "fld4kvkHaVK1wcoxc": name,
@@ -214,6 +229,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         "Submitted through the website class inquiry form.",
         "Page: " + (source.startsWith("/") ? source : "/"),
         requiresExactAge ? "Student age: " + studentAge + " years" : "Student age group: " + studentAgeGroup,
+        callbackRequested ? "Riley AI callback requested. Permission and hold checks pending." : "",
         isTransfer ? "Training experience: " + trainingExperience : "",
         isTransfer ? "Preferred day: " + preferredDay : ""
       ].filter(Boolean).join("\n")
@@ -233,6 +249,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
           body: JSON.stringify({ fields: interestFields, typecast: false })
         }
       );
+      if (interestResponse.ok && callbackRequested) {
+        const linked = await interestResponse.json() as { id?: string };
+        if (linked.id && /^rec[A-Za-z0-9]{14}$/.test(linked.id)) interestId = linked.id;
+      }
       if (!interestResponse.ok) {
         console.warn("Class interest tracker save failed", { status: interestResponse.status });
       }
@@ -241,6 +261,24 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
   }
 
+  if (callbackRequested) {
+    let callbackSaved = false;
+    if (interestId && env.BT_RILEY_CALLBACKS && env.AIRTABLE_BASE_ID === "apptGRToJEGKv0NDa") {
+      try {
+        // Bind the two saved records, adult name and number without copying contact details into D1.
+        const identity = JSON.stringify([savedRecordId, interestId, name, "+1" + digits]);
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(identity));
+        const fingerprint = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
+        const result = await env.BT_RILEY_CALLBACKS.prepare(
+          "INSERT INTO bt_callback_requests(lead_id,interest_id,identity_digest,source,wording_version,wording) VALUES(?,?,?,?,?,?)"
+        ).bind(savedRecordId, interestId, fingerprint, site.origin + trialClassHelpSource, callbackVersion, callbackText + " " + callbackChoice).run();
+        callbackSaved = result?.success === true && result.meta?.changes === 1;
+      } catch {
+        console.warn("Riley request evidence unavailable. Keep on hold.");
+      }
+    }
+    return json({success:true,callbackSaved},200);
+  }
   // David reviews exact outgoing messages separately through the authorized Brevo workflow.
   // A saved lead stays available for review. Do not send automatically or mark a message sent.
   return json({ success: true }, 200);

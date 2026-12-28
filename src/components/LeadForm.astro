@@ -1,6 +1,7 @@
 ---
 import { kidsStartingAge, programInterestOptions, type LeadFormConfig } from "../data/site";
 
+import { callbackVersion, callbackText, callbackChoice } from "../lib/riley-request";
 import { studentAgeGroups } from "../lib/class-help";
 
 type Props = {
@@ -22,7 +23,7 @@ const fields = config?.fields ?? "standard";
 
 <section class="lead-card-compact-card" id={formId}>
   <h2>{title}</h2>
-  <p>{intro}</p>
+  <p>{fields === "classHelp" && formId === "help-find-a-class" ? "Ask Coach David for help choosing a beginner class. If you prefer a call from Riley, enter your phone number below." : intro}</p>
 
   <form
     class="lead-form-compact"
@@ -40,6 +41,16 @@ const fields = config?.fields ?? "standard";
         <small id={formId + "-contact-help"}>Enter your email for a reply or your phone number for a call.</small>
         {formId === "help-find-a-class" ? (
           <>
+            <div data-riley-choice hidden style="margin: .5rem 0; text-align: left;">
+              <label style="display:flex; align-items:flex-start; gap:.65rem; cursor:pointer; text-transform:none; letter-spacing:normal">
+                <input name="rileyCallback" type="checkbox" value={callbackVersion} autocomplete="off" disabled
+                  style="width:1.2rem; min-width:1.2rem; height:1.2rem; min-height:0; padding:0; margin:.15rem 0; appearance:auto;" />
+                <span style="line-height:1.45; font-size:1rem;"><strong>Request a call from Riley (optional)</strong><br />
+                  <span style="font-weight:400">{callbackText}</span>
+                </span>
+              </label>
+              <small style="display:block; margin:.45rem 0 0 1.85rem; line-height:1.45">{callbackChoice}</small>
+            </div>
             <label for={formId + "-age"}>Student’s age in years</label>
             <input id={formId + "-age"} name="studentAge" type="number" inputmode="decimal"
               min="0" max="120" step="any" placeholder="e.g., 12" aria-describedby={formId + "-age-help"} required />
@@ -133,6 +144,31 @@ const fields = config?.fields ?? "standard";
       const defaultSubmitLabel = form.dataset.submitLabel ?? "Submit";
       const sourceField = form.querySelector("[data-source-field]");
 
+      const choice = form.querySelector("[data-riley-choice]");
+      const opt = choice?.querySelector('input[name="rileyCallback"]');
+      const number = form.querySelector('input[name="preferredContact"]');
+      const adult = form.querySelector('input[name="fullName"]');
+      let selectedFor = "";
+      if (choice && opt && number && adult) {
+        const identity = () => JSON.stringify([adult.value.trim(), number.value.trim()]);
+        const update = () => {
+          const phone = number.value.trim();
+          const available = /^[+()0-9. -]+$/.test(phone) && /^1?[2-9]\d{2}[2-9]\d{6}$/.test(phone.replace(/\D/g, ""));
+          choice.hidden = !available;
+          opt.disabled = !available;
+          if (!available || selectedFor !== identity()) opt.checked = false;
+        };
+        opt.addEventListener("change", () => { selectedFor = opt.checked ? identity() : ""; });
+        for (const field of [adult, number]) {
+          field.addEventListener("input", update);
+          field.addEventListener("change", update);
+        }
+        form.addEventListener("reset", () => { selectedFor = ""; opt.checked = false; opt.disabled = true; choice.hidden = true; });
+        window.addEventListener("pageshow", () => { selectedFor = ""; update(); });
+        form.addEventListener("submit", update);
+        update();
+      }
+
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (nextStep instanceof HTMLElement) nextStep.hidden = true;
@@ -207,6 +243,7 @@ const fields = config?.fields ?? "standard";
             throw new Error(result.error || "Submission failed.");
           }
 
+          const requestedRiley = formData.has("rileyCallback");
           form.reset();
 
           const programField = form.querySelector('input[name="programInterest"][type="hidden"]');
@@ -215,7 +252,11 @@ const fields = config?.fields ?? "standard";
           }
 
           if (status instanceof HTMLElement) {
-            status.textContent = "Thanks! Your inquiry has been saved. We'll follow up soon.";
+            status.textContent = requestedRiley
+              ? (result.callbackSaved === true
+                  ? "Thanks! We saved your request for a call from Riley. We’ll check eligibility before calling."
+                  : "We saved your inquiry for staff review. A call from Riley was not confirmed. No need to submit again.")
+              : "Thanks! Your inquiry has been saved. We'll follow up soon.";
             status.dataset.state = "success";
           }
           if (nextStep instanceof HTMLElement) nextStep.hidden = false;

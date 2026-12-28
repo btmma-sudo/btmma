@@ -39,6 +39,11 @@
   ],
   "d1_databases": [
     {
+      "binding": "BT_RILEY_CALLBACKS",
+      "database_name": "burningtree-riley-callbacks",
+      "database_id": "ad84b1af-2810-4b3d-b3a5-2ff470834fe2"
+    },
+    {
       "binding": "TRIAL_DB",
       "database_name": "burningtree-trial-payments",
       "database_id": "d2422ebf-13fe-4834-ab5f-586eb94121d3"

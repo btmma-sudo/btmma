@@ -1,0 +1,3 @@
+export const callbackVersion = "bt-class-2026-12-28-v1";
+export const callbackText = "I’m 18 or older and this is my number. I request one automated call from Riley, Burning Tree Mixed Martial Arts’ AI voice assistant, about this class inquiry only. I agree to live AI processing, transcription and recording of this call. I’ll be in the Eastern time zone and can take the call between 9 a.m. and 6 p.m. within the next 48 hours.";
+export const callbackChoice = "Optional. Leave unchecked for a human reply. You can inquire or enroll without agreeing to an AI call. To withdraw your request, call (410) 218-0894.";
