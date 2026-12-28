@@ -30,8 +30,8 @@ Verify that exactly one correct record was updated; other staff accounts must re
 
 ## Open bookings only after testing
 1. Sign in to Student Portal as Coach David, then open the Private Lesson Manager.
-2. Publish a small number of non-conflicting **time windows**. The instructor chooses a date and the window's ending time; each window publishes 30-minute blocks. Students can book **only 60 minutes** (two consecutive internal half-hour blocks). The public page does **not** sync to Google or Outlook calendars yet.
-3. Validate the approved **Eastern Time** windows: Monday–Thursday **8:00 PM or later**; Friday **7:00 PM or later**; Saturday **noon–5:00 PM** (first half-hour opening begins after 11:30 AM); Sunday **9:00 AM–2:00 PM** and **4:00–6:00 PM**. Sunday 2–4 PM is blocked. Coach David still controls which portions of each window to publish. Check DST transitions and verify only 60-minute appointments appear.
+2. Publish a small number of non-conflicting **time windows**. The instructor chooses a date and the window's ending time; each window publishes 30-minute blocks. Students can book **30 or 60 minutes** (one or two consecutive internal half-hour blocks). The public page does **not** sync to Google or Outlook calendars yet.
+3. Validate the approved **Eastern Time** windows: Monday–Thursday **8:00 PM or later**; Friday **7:00 PM or later**; Saturday **noon–5:00 PM** (first half-hour opening begins after 11:30 AM); Sunday **9:00 AM–2:00 PM** and **4:00–6:00 PM**. Sunday 2–4 PM is blocked. Coach David still controls which portions of each window to publish. Check DST transitions and verify both 30- and 60-minute appointments appear.
 4. Check Cloudflare Turnstile is functioning on the public page.
 5. Verify the live `RESEND_API_KEY` and verified sending identity `noreply@burningtreemma.com`. If using a different owner inbox, configure `PRIVATE_LESSON_NOTIFICATION_EMAIL` to an address Coach David can receive.
 6. Enable the Cloudflare Worker environment variable `PRIVATE_LESSON_BOOKING_ENABLED=true` only after steps 1-5.
@@ -45,6 +45,6 @@ Verify that exactly one correct record was updated; other staff accounts must re
 - Confirmations only email automatically when Resend is configured and accepts the send. Booking succeeds and is saved even when email delivery is unavailable.
 - Private lesson booking information is stored only in the private D1 tables and exposed through the authenticated management API.
 - There is a minimum 24-hour booking lead time and maximum 90-day advance window.
-- The public calendar displays only 60-minute starts backed by two consecutive coach-published internal half-hour blocks. The full approved weekday and weekend windows are enforced server-side. Saturday bookings cannot extend past 5 PM; Sundays are 9 AM–2 PM and 4–6 PM, with a blocked 2–4 PM break. No hours are automatically published.
-- Available appointment length: **60 minutes only**. Each booking requires two adjacent internal half-hour blocks, preventing overlapping lessons. Existing historical 30-minute records remain readable but new 30-minute bookings are rejected.
+- The public calendar displays 30-minute starts backed by one coach-published internal half-hour block and 60-minute starts backed by two consecutive blocks. The full approved weekday and weekend windows are enforced server-side. Saturday bookings cannot extend past 5 PM; Sundays are 9 AM–2 PM and 4–6 PM, with a blocked 2–4 PM break. No hours are automatically published.
+- Available appointment lengths: **30 and 60 minutes**. A 30-minute booking claims one internal half-hour block; a 60-minute booking claims two adjacent blocks. Unique block claims prevent overlapping lessons.
 - Student Portal permissions and all existing $29 promotion, seminar, and payment tables remain untouched.
