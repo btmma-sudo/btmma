@@ -79,7 +79,7 @@ const leaders = [
     <section class="fp-founders" id="founders-club" aria-labelledby="fp-founders-title">
       <div class="fp-wrap fp-founders-layout">
         <div class="fp-founders-copy">
-          <p class="fp-kicker">FlamePoint Founders Club · Prelaunch</p>
+          <p class="fp-kicker">FlamePoint Founders Club</p>
           <h2 id="fp-founders-title">Become a founding member</h2>
           <p>Join the first 10 founding members for priority onboarding at launch. Choose any plan and <strong>save $100 every month</strong> ($1,200 a year).</p>
           <p style="margin-top:12px">Reserve your spot today with a one-time $499 enrollment fee. Your monthly subscription is separate and starts at launch only with your authorization.</p>
@@ -125,22 +125,6 @@ const leaders = [
         </div>
         <div class="fp-founders-offer">
           <p class="fp-founders-note">Stripe will confirm your enrollment and selected plan after payment.</p>
-          <details>
-            <summary>Sign up for updates (optional)</summary>
-          <form id="fp-consent-form" class="fp-consent" method="post" action="/api/flamepoint-consent">
-            <h3>Stay informed about FlamePoint</h3>
-            <p>Sign up for updates without enrolling or paying.</p>
-            <label for="fp-consent-business">Business name</label>
-            <input id="fp-consent-business" name="business" type="text" autocomplete="organization" maxlength="120" required />
-            <label for="fp-consent-email">Business email</label>
-            <input id="fp-consent-email" name="email" type="email" autocomplete="email" maxlength="254" required />
-            <label class="fp-consent-check"><input name="marketingConsent" type="checkbox" value="yes" required /> <span>I agree to receive emails from FlamePoint about the Founders Club, product updates and offers. I can unsubscribe at any time.</span></label>
-            <p>Optional marketing signup only. Your business name, email and consent time are recorded for this purpose. No payment or automated email is sent.</p>
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAAHDvq153TxfcWLzV" data-theme="dark" data-size="compact" data-action="fp_consent"></div>
-            <button class="fp-button fp-consent-submit" type="submit">Sign up for updates</button>
-            <p id="fp-consent-status" role="status" aria-live="polite"></p>
-          </form>
-          </details>
         </div>
       </div>
     </section>
@@ -155,40 +139,6 @@ const leaders = [
   </div>
 </BaseLayout>
 
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" is:inline async defer></script>
-<script is:inline>
-  (() => {
-    const form = document.getElementById("fp-consent-form");
-    const status = document.getElementById("fp-consent-status");
-    if (!form || !status) return;
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (!form.reportValidity()) return;
-      const data = new FormData(form);
-      const button = form.querySelector("button[type=submit]");
-      const token = String(data.get("cf-turnstile-response") || "");
-      if (!token) { status.textContent = "Complete the security verification before signing up."; return; }
-      button.disabled = true;
-      status.textContent = "Saving your permission…";
-      try {
-        const response = await fetch("/api/flamepoint-consent", {
-          method: "POST", headers: {"content-type": "application/json"},
-          body: JSON.stringify({business: String(data.get("business") || ""), email: String(data.get("email") || ""), marketingConsent: data.get("marketingConsent") === "yes", turnstileToken: token})
-        });
-        const result = await response.json();
-        if (!response.ok || result.recorded !== true) throw new Error(result.message || "Unable to save your signup.");
-        form.reset();
-        status.textContent = "Thank you. Your FlamePoint signup was recorded. No payment or email was sent.";
-      } catch (error) {
-        status.textContent = error instanceof Error ? error.message : "Unable to save your signup. Please try again later.";
-      } finally {
-        button.disabled = false;
-        const widget = form.querySelector(".cf-turnstile");
-        if (widget && window.turnstile) { try { window.turnstile.reset(widget); } catch {} }
-      }
-    });
-  })();
-</script>
 <style>
   @media screen {
     :global(body:has(.fp-page) .site-header) { position: relative; }
@@ -198,17 +148,6 @@ const leaders = [
       padding: 1rem 0 max(1rem, env(safe-area-inset-bottom));
     }
   }
-  .fp-consent { display: grid; gap: 10px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #8b5131; }
-  .fp-consent h3 { color: #fff; font-size: 1.2rem; margin: 0; letter-spacing: -.025em; }
-  .fp-consent p { color: #dfcfc4; font-size: .82rem; line-height: 1.5; margin: 0; }
-  .fp-consent label { color: #fff; font-size: .88rem; font-weight: 700; }
-  .fp-consent input:not([type="checkbox"]) { width: 100%; font: inherit; padding: 10px; border: 1px solid #a88b79; border-radius: 5px; color: #171717; background: #fff; }
-  .fp-consent-check { display: flex; align-items: flex-start; gap: 9px; font-weight: 500 !important; line-height: 1.45; }
-  .fp-consent-check input { width: 18px; height: 18px; flex: none; margin-top: 2px; accent-color: #ff9855; }
-  .fp-consent .cf-turnstile { max-width: 100%; }
-  .fp-consent-submit { width: 100%; border: 0; cursor: pointer; }
-  .fp-consent-submit:disabled { opacity: .65; cursor: wait; }
-  #fp-consent-status { min-height: 1.2em; }
 
   .fp-page { --fp-orange: #ff9855; --fp-gold: #ffbf83; --fp-dark: #111114; color: #171717; background: #f8f7f5; }
   .fp-page * { box-sizing: border-box; }
