@@ -246,6 +246,8 @@ async function linkTrialReceipt(env, row, session, event) {
     return res.json();
   }
   const path = "tblZCXEuRKXiPZlc7/" + lead;
+  // Separate receipt calls from the lead update burst. Never retry a write.
+  await new Promise(resolve => setTimeout(resolve, 1050));
   const student = await crm(path);
   const f = student.fields;
   if (student.id !== lead || f?.["Lead Reporting Category"] !== "$29 Trial Registration" ||
@@ -254,7 +256,65 @@ async function linkTrialReceipt(env, row, session, event) {
   const q = new URLSearchParams({pageSize:"2",filterByFormula:
     'OR({Stripe Checkout Session ID}="'+sid+'",{Stripe Payment Intent ID}="'+pi+'",{Stripe Event ID}="'+event.id+'",{Stripe Payment Intent Deduplication Key}="'+pi+'")'});
   const payments = await crm("tble7g12Di8Zcea9P?"+q);
-  if (payments.offset || payments.records?.length !== 1) return false;
+  if (payments.offset || !Array.isArray(payments.records) || payments.records.length > 1) return false;
+  async function chargeVerified() {
+    // Check current charge state, including refunds and disputes, before attaching a receipt.
+    const response = await fetch("https://api.stripe.com/v1/payment_intents/"+pi+"?expand[]=latest_charge", {
+      headers:{Authorization:"Bearer "+env.STRIPE_LIVE_SECRET_KEY},redirect:"error",signal
+    });
+    if (!response.ok) return false;
+    const intent = await response.json(), charge = intent.latest_charge;
+    if (intent.id !== pi || intent.status !== "succeeded" || intent.amount_received !== 2900 ||
+        intent.currency !== "usd" || intent.livemode !== true || charge?.payment_intent !== pi ||
+        charge.paid !== true || charge.captured !== true || charge.amount_captured !== 2900 ||
+        charge.currency !== "usd" || charge.refunded !== false || charge.amount_refunded !== 0 ||
+        charge.disputed !== false || charge.livemode !== true) return false;
+    return true;
+  }
+  if (!payments.records.length) {
+    // Only enable after reconciling every other Stripe integration and the CRM write allowance.
+    if (env.BT_TRIAL_RECEIPT_SINGLE_WRITER !== "verified" || f["Stripe Payments"]?.length ||
+        !await chargeVerified()) return false;
+    const current = await crm(path);
+    if (current.id !== lead || current.fields["Stripe Payments"]?.length ||
+        current.fields["Lead Reporting Category"] !== "$29 Trial Registration" ||
+        current.fields["Payment Status"] !== "Paid" || current.fields["Stripe Checkout Session ID"] !== sid ||
+        current.fields["Full-Time Enrollment Confirmed"] || current.fields["Do Not Contact"]) return false;
+    const again = await crm("tble7g12Di8Zcea9P?"+q);
+    if (again.offset || !Array.isArray(again.records) || again.records.length) return false;
+    const paidAt = new Date(event.created*1000).toISOString();
+    const fields = {
+      fld9ThSB6c6gRdV4J:sid, fldvg2gwOQ3OlcVbH:pi, fldXEsv435H9KzhFA:pi,
+      fldENgtqK8UbVBfaO:event.id, fld3SrDPRL9UX1KR5:[lead], fldfPwUtrhsaAybO3:"Live",
+      fldSkFBxowg2UKMZf:"Paid", fldN1lQ14B36S3WEi:29, fldvDr91h0LW6v497:29,
+      fldmF0f7qdCoHNhy2:"usd", fldeFADkfmRpc3HkX:paidAt, fldlNclWUVSAq2D75:paidAt
+    };
+    // One insert with the inverse Lead link. No upsert or overwrite of another receipt.
+    const created = await fetch(root+"tble7g12Di8Zcea9P", {
+      method:"POST", signal, redirect:"error",
+      headers:{Authorization:"Bearer "+env.AIRTABLE_API_TOKEN,"Content-Type":"application/json"},
+      body:JSON.stringify({fields,typecast:false})
+    });
+    if (!created.ok) return false;
+    const saved = await created.json();
+    // Airtable normally returns field names even when field IDs were sent.
+    const names = {
+      "fld9ThSB6c6gRdV4J": "Stripe Checkout Session ID",
+      "fldvg2gwOQ3OlcVbH": "Stripe Payment Intent ID",
+      "fldXEsv435H9KzhFA": "Stripe Payment Intent Deduplication Key",
+      "fldENgtqK8UbVBfaO": "Stripe Event ID",
+      "fld3SrDPRL9UX1KR5": "Student Lead",
+      "fldfPwUtrhsaAybO3": "Stripe Mode",
+      "fldSkFBxowg2UKMZf": "Payment Status",
+      "fldN1lQ14B36S3WEi": "Payment Amount",
+      "fldvDr91h0LW6v497": "Stripe  Payment Amount",
+      "fldmF0f7qdCoHNhy2": "Stripe Payment Currency",
+      "fldeFADkfmRpc3HkX": "Payment Date",
+      "fldlNclWUVSAq2D75": "Stripe Payment Date"
+    };
+    return /^rec[A-Za-z0-9]{14}$/.test(saved.id) && Object.keys(fields).every(k =>
+      JSON.stringify(saved.fields?.[k] ?? saved.fields?.[names[k]])===JSON.stringify(fields[k]));
+  }
   const payment = payments.records[0], p = payment.fields;
   if (!/^rec[A-Za-z0-9]{14}$/.test(payment.id) || p["Stripe Mode"] !== "Live" ||
       p["Payment Status"] !== "Paid" || p["Payment Amount"] !== 29 ||
@@ -266,17 +326,7 @@ async function linkTrialReceipt(env, row, session, event) {
   const only = (list,id) => Array.isArray(list) && list.length === 1 && list[0] === id;
   if (f["Stripe Payments"]?.length || p["Student Lead"]?.length)
     return only(f["Stripe Payments"],payment.id) && only(p["Student Lead"],lead);
-  // Check current charge state, including refunds and disputes, before attaching a receipt.
-  const response = await fetch("https://api.stripe.com/v1/payment_intents/"+pi+"?expand[]=latest_charge", {
-    headers:{Authorization:"Bearer "+env.STRIPE_LIVE_SECRET_KEY},redirect:"error",signal
-  });
-  if (!response.ok) return false;
-  const intent = await response.json(), charge = intent.latest_charge;
-  if (intent.id !== pi || intent.status !== "succeeded" || intent.amount_received !== 2900 ||
-      intent.currency !== "usd" || intent.livemode !== true || charge?.payment_intent !== pi ||
-      charge.paid !== true || charge.captured !== true || charge.amount_captured !== 2900 ||
-      charge.currency !== "usd" || charge.refunded !== false || charge.amount_refunded !== 0 ||
-      charge.disputed !== false || charge.livemode !== true) return false;
+  if (!await chargeVerified()) return false;
   const latest = await crm("tble7g12Di8Zcea9P/"+payment.id);
   if (latest.id !== payment.id || latest.fields["Student Lead"]?.length ||
       Object.keys({...latest.fields,...p}).some(k=>JSON.stringify(latest.fields[k])!==JSON.stringify(p[k]))) return false;
@@ -284,6 +334,7 @@ async function linkTrialReceipt(env, row, session, event) {
   if (current.id !== lead || current.fields["Stripe Payments"]?.length ||
       current.fields["Payment Status"] !== "Paid" || current.fields["Stripe Checkout Session ID"] !== sid ||
       current.fields["Full-Time Enrollment Confirmed"] || current.fields["Do Not Contact"]) return false;
+  await new Promise(resolve => setTimeout(resolve, 1050));
   const linked = await crm("tble7g12Di8Zcea9P/"+payment.id, {fld3SrDPRL9UX1KR5:[lead]});
   return linked.id === payment.id && only(linked.fields["Student Lead"],lead);
 }
