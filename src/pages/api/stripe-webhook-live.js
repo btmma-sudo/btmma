@@ -204,6 +204,12 @@ export async function POST({ request, locals }) {
       const paidUpdate = await env.LIVE_TRIAL_DB.prepare("UPDATE trial_registrations SET state = 'paid', stripe_payment_intent_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND stripe_session_id = ? AND state = 'checkout_open'")
         .bind(typeof session.payment_intent === "string" ? session.payment_intent : null, row.id, sessionId).run();
       if (paidUpdate.meta?.changes !== 1) return reply("Payment reconciliation pending", 503);
+      // Linking is supplementary. An uncertain CRM write must never restart paid fulfillment.
+      try {
+        if (!await linkTrialReceipt(env, row, session, event)) console.warn("Trial receipt requires internal reconciliation");
+      } catch {
+        console.warn("Trial receipt verification unavailable");
+      }
     }
     // Keep verified paid-trial fulfillment independent of delivery.
     // The paid Airtable record supports separate David approval and Brevo-only follow-up.
@@ -212,4 +218,72 @@ export async function POST({ request, locals }) {
   await env.LIVE_TRIAL_DB.prepare("INSERT OR IGNORE INTO stripe_webhook_events (event_id, event_type) VALUES (?, ?)")
     .bind(event.id, event.type).run();
   return reply("Processed", 200);
+}
+
+
+// Only the winner of the existing checkout_open -> paid transition may reconcile.
+// Never retry an uncertain write. Unlinked payments remain in Riley's review.
+async function linkTrialReceipt(env, row, session, event) {
+  const sid = session.id, pi = session.payment_intent, lead = row.airtable_record_id;
+  if (env.AIRTABLE_BASE_ID !== "apptGRToJEGKv0NDa" ||
+      !/^rec[A-Za-z0-9]{14}$/.test(lead) || !/^cs_live_[A-Za-z0-9]{10,180}$/.test(sid) ||
+      typeof pi !== "string" || !/^pi_[A-Za-z0-9]{10,100}$/.test(pi) ||
+      session.status !== "complete" || session.payment_status !== "paid" ||
+      session.livemode !== true || session.currency !== "usd" || session.amount_total !== 2900 ||
+      session.mode !== "payment" || session.client_reference_id !== row.id ||
+      session.metadata?.btmma_source !== "btmma_29_trial_live_v1" ||
+      event.data?.object?.id !== sid || !/^evt_[A-Za-z0-9]+$/.test(event.id) ||
+      !Number.isSafeInteger(event.created) || Math.abs(Date.now()/1000-event.created)>86400) return false;
+  const root = "https://api.airtable.com/v0/" + env.AIRTABLE_BASE_ID + "/";
+  const signal = AbortSignal.timeout(9000);
+  async function crm(path, fields) {
+    const res = await fetch(root + path, {
+      method:fields ? "PATCH" : "GET", signal, redirect:"error",
+      headers:{Authorization:"Bearer "+env.AIRTABLE_API_TOKEN,"Content-Type":"application/json"},
+      ...(fields ? {body:JSON.stringify({fields,typecast:false})} : {})
+    });
+    if (!res.ok) throw Error("Trial link held");
+    return res.json();
+  }
+  const path = "tblZCXEuRKXiPZlc7/" + lead;
+  const student = await crm(path);
+  const f = student.fields;
+  if (student.id !== lead || f?.["Lead Reporting Category"] !== "$29 Trial Registration" ||
+      f["Payment Status"] !== "Paid" || f["Stripe Checkout Session ID"] !== sid ||
+      f["Full-Time Enrollment Confirmed"] || f["Do Not Contact"]) return false;
+  const q = new URLSearchParams({pageSize:"2",filterByFormula:
+    'OR({Stripe Checkout Session ID}="'+sid+'",{Stripe Payment Intent ID}="'+pi+'",{Stripe Event ID}="'+event.id+'",{Stripe Payment Intent Deduplication Key}="'+pi+'")'});
+  const payments = await crm("tble7g12Di8Zcea9P?"+q);
+  if (payments.offset || payments.records?.length !== 1) return false;
+  const payment = payments.records[0], p = payment.fields;
+  if (!/^rec[A-Za-z0-9]{14}$/.test(payment.id) || p["Stripe Mode"] !== "Live" ||
+      p["Payment Status"] !== "Paid" || p["Payment Amount"] !== 29 ||
+      (p["Stripe  Payment Amount"] != null && p["Stripe  Payment Amount"] !== 29) ||
+      p["Stripe Payment Currency"] !== "usd" || p["Stripe Checkout Session ID"] !== sid ||
+      p["Stripe Payment Intent ID"] !== pi || p["Verified roster student"]?.length ||
+      (p["Stripe Event ID"] && p["Stripe Event ID"] !== event.id) ||
+      (p["Stripe Payment Intent Deduplication Key"] && p["Stripe Payment Intent Deduplication Key"] !== pi)) return false;
+  const only = (list,id) => Array.isArray(list) && list.length === 1 && list[0] === id;
+  if (f["Stripe Payments"]?.length || p["Student Lead"]?.length)
+    return only(f["Stripe Payments"],payment.id) && only(p["Student Lead"],lead);
+  // Check current charge state, including refunds and disputes, before attaching a receipt.
+  const response = await fetch("https://api.stripe.com/v1/payment_intents/"+pi+"?expand[]=latest_charge", {
+    headers:{Authorization:"Bearer "+env.STRIPE_LIVE_SECRET_KEY},redirect:"error",signal
+  });
+  if (!response.ok) return false;
+  const intent = await response.json(), charge = intent.latest_charge;
+  if (intent.id !== pi || intent.status !== "succeeded" || intent.amount_received !== 2900 ||
+      intent.currency !== "usd" || intent.livemode !== true || charge?.payment_intent !== pi ||
+      charge.paid !== true || charge.captured !== true || charge.amount_captured !== 2900 ||
+      charge.currency !== "usd" || charge.refunded !== false || charge.amount_refunded !== 0 ||
+      charge.disputed !== false || charge.livemode !== true) return false;
+  const latest = await crm("tble7g12Di8Zcea9P/"+payment.id);
+  if (latest.id !== payment.id || latest.fields["Student Lead"]?.length ||
+      Object.keys({...latest.fields,...p}).some(k=>JSON.stringify(latest.fields[k])!==JSON.stringify(p[k]))) return false;
+  const current = await crm(path);
+  if (current.id !== lead || current.fields["Stripe Payments"]?.length ||
+      current.fields["Payment Status"] !== "Paid" || current.fields["Stripe Checkout Session ID"] !== sid ||
+      current.fields["Full-Time Enrollment Confirmed"] || current.fields["Do Not Contact"]) return false;
+  const linked = await crm("tble7g12Di8Zcea9P/"+payment.id, {fld3SrDPRL9UX1KR5:[lead]});
+  return linked.id === payment.id && only(linked.fields["Student Lead"],lead);
 }
