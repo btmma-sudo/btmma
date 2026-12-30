@@ -150,6 +150,18 @@ export async function POST({ request, locals }) {
   } else {
     if (session.payment_status !== "paid") return reply("Awaiting payment", 503);
     if (row.state !== "paid") {
+      // Claim this verified payment before touching the Lead. A simultaneous event
+      // yields to the current owner. On retry re-read the Lead before any write.
+      const intentId = session.payment_intent;
+      if (row.state !== "checkout_open" || typeof intentId !== "string" ||
+          !/^pi_[A-Za-z0-9]{10,100}$/.test(intentId)) return reply("Payment requires review", 503);
+      const claim = await env.LIVE_TRIAL_DB.prepare(
+        "UPDATE trial_registrations SET stripe_payment_intent_id=?, updated_at=CURRENT_TIMESTAMP " +
+        "WHERE id=? AND stripe_session_id=? AND state='checkout_open' AND " +
+        "(stripe_payment_intent_id IS NULL OR stripe_payment_intent_id='' OR " +
+        "(stripe_payment_intent_id=? AND updated_at < datetime('now','-120 seconds')))"
+      ).bind(intentId,row.id,sessionId,intentId).run();
+      if (claim.meta?.changes !== 1) return reply("Payment review in progress",503);
       const url = "https://api.airtable.com/v0/" + encodeURIComponent(env.AIRTABLE_BASE_ID) + "/tblZCXEuRKXiPZlc7/" + encodeURIComponent(row.airtable_record_id);
       const current = await fetch(url, { headers: { Authorization: "Bearer " + env.AIRTABLE_API_TOKEN } });
       if (!current.ok) return reply("Airtable verification unavailable", 503);
