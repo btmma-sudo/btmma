@@ -12,11 +12,17 @@ const { hideTrialOffer = false } = Astro.props;
           {site.addressLine1}, {site.city}, {site.region} {site.postalCode}
         </a>
       </span>
-      {hideTrialOffer ? (
-        <span>Women’s Self-Defense? Call Coach Dana: <a href="tel:+16673359592">(667) 335-9592</a></span>
-      ) : (
-        <span>Questions? Call us: <a href={`tel:${site.phoneHref}`}>{site.phone}</a></span>
-      )}
+      <span class="fp-contact">
+        {hideTrialOffer ? (
+          <span>Women’s Self-Defense? Call Coach Dana: <a href="tel:+16673359592">(667) 335-9592</a></span>
+        ) : (
+          <span>Questions? Call us: <a href={`tel:${site.phoneHref}`}>{site.phone}</a></span>
+        )}
+        <a class="fp-link" href="/flamepoint/">
+          <svg aria-hidden="true" width="17" height="20" viewBox="0 0 24 28" fill="currentColor"><path fill-rule="evenodd" d="M11 1c1 6-8 9-8 17a9 9 0 0 0 18 0c0-4-2-7-4-9 0 3-1 4-2 5 1-5 0-9-4-13Zm1 14c0 3-4 5-4 7a4 4 0 0 0 8 0c0-2-1-4-4-7Z"/></svg>
+          FlamePoint™
+        </a>
+      </span>
     </div>
   </div>
   
@@ -84,6 +90,10 @@ const { hideTrialOffer = false } = Astro.props;
 
       <div class="mobile-menu-panel">
         {!hideTrialOffer && <a class="mobile-menu-link mobile-menu-link-primary" href="/29-trial">$29 Special — 2 Classes + Free Uniform</a>}
+        <a class="mobile-menu-link fp-link" href="/flamepoint/">
+          <svg aria-hidden="true" width="17" height="20" viewBox="0 0 24 28" fill="currentColor"><path fill-rule="evenodd" d="M11 1c1 6-8 9-8 17a9 9 0 0 0 18 0c0-4-2-7-4-9 0 3-1 4-2 5 1-5 0-9-4-13Zm1 14c0 3-4 5-4 7a4 4 0 0 0 8 0c0-2-1-4-4-7Z"/></svg>
+          FlamePoint™
+        </a>
         <a class="mobile-menu-link" href="/anti-bullying/">The Inner Flame Method™ — Anti-Bullying &amp; Confidence</a>
         <a class="mobile-menu-link" href="/seminars/">Upcoming Seminars &amp; Events — Register &amp; Pay</a>
         <a class="mobile-menu-link" href="/private-lessons/">Private Lessons — Packages &amp; Payment</a>
@@ -126,3 +136,36 @@ const { hideTrialOffer = false } = Astro.props;
     </details>
   </div>
 </header>
+
+<style>
+  .header-notice { padding-block: .2rem; }
+  .fp-contact {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .site-header .fp-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: .35rem .8rem;
+    min-height: 2rem;
+    border: 1px solid #ffe39e;
+    border-radius: 5px;
+    color: #201507;
+    background: linear-gradient(110deg, #ffe29a, #efb545);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .mobile-menu-panel .fp-link { min-height: 3.1rem; }
+  .site-header .fp-link:hover,
+  .site-header .fp-link:focus-visible {
+    background: #ffe5a9;
+    color: #201507;
+  }
+  .site-header .fp-link:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+  }
+</style>

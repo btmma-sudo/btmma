@@ -134,9 +134,56 @@ import "../styles/advice.css";
       </p>
     </article>
   </section>
+
+  <section class="shell fp-promo" aria-labelledby="fp-promo-title">
+    <div>
+      <h2 id="fp-promo-title">Burning Tree runs on <span>FlamePoint™</span></h2>
+      <p>Discover the AI-powered business management platform built at Burning Tree.</p>
+    </div>
+    <a href="/flamepoint/">Explore FlamePoint™ <span aria-hidden="true">→</span></a>
+  </section>
 </BaseLayout>
 
 <style>
+  .fp-promo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: linear-gradient(110deg, #241f16, #141414 65%);
+    border: 1px solid #67522c;
+    border-radius: 8px;
+  }
+  .fp-promo h2 {
+    margin: 0;
+    color: #fff;
+    font: 700 clamp(1.4rem, 2.5vw, 1.9rem)/1.25 "Open Sans", sans-serif;
+    text-transform: none;
+    -webkit-text-stroke: 0;
+  }
+  .fp-promo h2 span { color: #ffce69; white-space: nowrap; }
+  .fp-promo p { margin: .45rem 0 0; color: #e5e1da; text-wrap: balance; }
+  .fp-promo a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: .6rem;
+    flex-shrink: 0;
+    padding: .85rem 1.15rem;
+    border-radius: 5px;
+    background: linear-gradient(110deg, #ffe29a, #efb545);
+    color: #201507;
+    font-weight: 700;
+  }
+  .fp-promo a:hover, .fp-promo a:focus-visible { background: #ffe5a9; }
+  .fp-promo a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+  @media (max-width: 760px) {
+    .fp-promo { flex-direction: column; text-align: center; }
+    .fp-promo a { width: 100%; }
+  }
+
   .home-kids-spotlight { padding-top: 3rem; padding-bottom: 3rem; }
   .home-kids-spotlight-inner { display: grid; grid-template-columns: .92fr 1.08fr; align-items: center; gap: 2.5rem; background: #1b1b1b; border: 1px solid #4b1c1c; padding: 1.2rem; }
   .home-kids-spotlight-inner img { height: 310px; width: 100%; object-fit: contain; background:#161616; }
