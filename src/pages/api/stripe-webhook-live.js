@@ -1,3 +1,4 @@
+import { upcomingTrialClasses, trialClassEligible } from "../../data/trial-classes";
 import { PNO_SOURCE, reconcilePnoPayment } from "../../lib/parents-night-out.js";
 import { SEMINAR_SOURCE, reconcileSeminarPayment } from "../../lib/seminar-payment-reconciliation.js";
 import { FLAME_SOURCE, reconcileFlamePayment } from "../../lib/build-a-flame.js";
@@ -257,6 +258,28 @@ async function linkTrialReceipt(env, row, session, event) {
     if (!res.ok) throw Error("Trial link held");
     return res.json();
   }
+  async function bookAfterLink(receiptId, verified, recheck=false) {
+    if (!verified) return false;
+    try {
+      const selected=selectedTrialTime(f);
+      if (!selected) return true;
+      await new Promise(resolve=>setTimeout(resolve,1050));
+      if (recheck && !await chargeVerified()) return true;
+      const fresh=await crm(path), data=fresh.fields;
+      if (fresh.id!==lead || data["Lead Reporting Category"]!=="$29 Trial Registration" ||
+          data["Payment Status"]!=="Paid" || data["Stripe Checkout Session ID"]!==sid ||
+          data["Linked Stripe Payment Verified as One Paid $29 USD"]!==1 ||
+          data["Stripe Payments"]?.length!==1 || data["Stripe Payments"][0]!==receiptId ||
+          data["Student Date of Birth"]!==f["Student Date of Birth"] || data["Student Name"]!==f["Student Name"] ||
+          selectedTrialTime(data)!==selected) return true;
+      // Sole paid transition, one narrow update. Never replay an uncertain booking.
+      const saved=await crm(path,{fldThPsGOXS7NFijh:true,fldwAl09VZ8ufRo9N:selected});
+      if (saved.id!==lead || saved.fields?.["Trial First Class Booked"]!==true ||
+          Date.parse(saved.fields?.["Trial First Class Time"])!==Date.parse(selected))
+        console.warn("Trial appointment needs review");
+    } catch { console.warn("Trial appointment needs review"); }
+    return true;
+  }
   const path = "tblZCXEuRKXiPZlc7/" + lead;
   // Separate receipt calls from the lead update burst. Never retry a write.
   await new Promise(resolve => setTimeout(resolve, 1050));
@@ -324,8 +347,8 @@ async function linkTrialReceipt(env, row, session, event) {
       "fldeFADkfmRpc3HkX": "Payment Date",
       "fldlNclWUVSAq2D75": "Stripe Payment Date"
     };
-    return /^rec[A-Za-z0-9]{14}$/.test(saved.id) && Object.keys(fields).every(k =>
-      JSON.stringify(saved.fields?.[k] ?? saved.fields?.[names[k]])===JSON.stringify(fields[k]));
+    return bookAfterLink(saved.id, /^rec[A-Za-z0-9]{14}$/.test(saved.id) && Object.keys(fields).every(k =>
+      JSON.stringify(saved.fields?.[k] ?? saved.fields?.[names[k]])===JSON.stringify(fields[k])));
   }
   const payment = payments.records[0], p = payment.fields;
   if (!/^rec[A-Za-z0-9]{14}$/.test(payment.id) || p["Stripe Mode"] !== "Live" ||
@@ -337,7 +360,7 @@ async function linkTrialReceipt(env, row, session, event) {
       (p["Stripe Payment Intent Deduplication Key"] && p["Stripe Payment Intent Deduplication Key"] !== pi)) return false;
   const only = (list,id) => Array.isArray(list) && list.length === 1 && list[0] === id;
   if (f["Stripe Payments"]?.length || p["Student Lead"]?.length)
-    return only(f["Stripe Payments"],payment.id) && only(p["Student Lead"],lead);
+    return bookAfterLink(payment.id,only(f["Stripe Payments"],payment.id) && only(p["Student Lead"],lead),true);
   if (!await chargeVerified()) return false;
   const latest = await crm("tble7g12Di8Zcea9P/"+payment.id);
   if (latest.id !== payment.id || latest.fields["Student Lead"]?.length ||
@@ -348,5 +371,28 @@ async function linkTrialReceipt(env, row, session, event) {
       current.fields["Full-Time Enrollment Confirmed"] || current.fields["Do Not Contact"]) return false;
   await new Promise(resolve => setTimeout(resolve, 1050));
   const linked = await crm("tble7g12Di8Zcea9P/"+payment.id, {fld3SrDPRL9UX1KR5:[lead]});
-  return linked.id === payment.id && only(linked.fields["Student Lead"],lead);
+  return bookAfterLink(payment.id,linked.id === payment.id && only(linked.fields["Student Lead"],lead));
+}
+
+// Match only the existing site-generated selection against the current school calendar.
+function selectedTrialTime(f, now = new Date()) {
+  const dob = f["Student Date of Birth"], notes = String(f["Additional Notes"] || "").split(/\r?\n/);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || !Number.isFinite(Date.parse(dob)) ||
+      new Date(dob).toISOString().slice(0,10)!==dob || f["Lead Source"]!=="/29-trial/" ||
+      notes.filter(line=>line.startsWith("Preferred first class:")).length!==1 ||
+      f["Full-Time Enrollment Confirmed"] || f["Do Not Contact"] || f["Trial Family Responded"] ||
+      f["AI Follow-Up Required"] || f["SMS Opted Out"] || f["Inquiry contact gate"]==="SUPPRESSED" ||
+      ["Do Not Contact","Signed","Enrolled","Closed Won","Closed Lost","No Show"].includes(f.Stage) ||
+      ["Trial First Class Booked","Trial First Class Time","First Trial Class Result","First Class Attended Date",
+       "Trial Second Class Time","Second Trial Class Completed","Trial Booking Confirmation Sent For",
+       "Trial Booking Reminder Sent","First Trial Reschedule Email Sent For"].some(key=>f[key])) return null;
+  const matches=upcomingTrialClasses(now).filter(s=>trialClassEligible(dob,s) &&
+    notes[0]==="Requested program: "+s.program+". Submitted through the $29 New Student Special." &&
+    notes[1]==="Preferred first class: "+s.label+" ("+s.id.slice(0,10)+"). Awaiting Coach David's confirmation.");
+  if (matches.length!==1) return null;
+  const local=matches[0].id.slice(0,16);
+  const eastern=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+  const valid=["-04:00","-05:00"].map(offset=>new Date(local+offset))
+    .filter(d=>d>now && eastern.format(d).replace(" ","T")===local);
+  return valid.length===1 ? valid[0].toISOString() : null;
 }
