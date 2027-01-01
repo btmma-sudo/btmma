@@ -403,6 +403,19 @@ export async function POST({ request, locals }) {
       }
     }
     // Do not set Student ID: Airtable's Autonumber field assigns it.
+    // Guard the first CRM write, even when two lookups both returned empty.
+    // Keep uncertain outcomes held. An existing unpaid match is reused above.
+    if (reservationStudentKey) {
+      const claim = await env.TRIAL_DB.prepare(
+        "INSERT INTO trial_intake_guard(student_key) SELECT ? WHERE NOT EXISTS " +
+        "(SELECT 1 FROM trial_registrations WHERE student_key = ?) " +
+        "ON CONFLICT(student_key) DO NOTHING"
+      ).bind(reservationStudentKey, reservationStudentKey).run();
+      if (claim?.meta?.changes !== 1) {
+        return json({ success: true, eligible: false,
+          message: "Please contact the studio to verify this registration." });
+      }
+    }
     const created = await fetch(
       "https://api.airtable.com/v0/" + encodeURIComponent(env.AIRTABLE_BASE_ID) + "/tblZCXEuRKXiPZlc7",
       {
